@@ -20,6 +20,8 @@ export default function Backup({ data, refresh }: AdminProps) {
   const [reset, setReset] = useState<Level | null>(null);
   const [branch, setBranch] = useState<BranchId>(data.device.branchId);
   const [word, setWord] = useState('');
+  const [resetErr, setResetErr] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
   const [pin, setPin] = useState('');
   const [backedUp, setBackedUp] = useState(false);
   const restoreRef = useRef<HTMLInputElement>(null);
@@ -57,10 +59,15 @@ export default function Backup({ data, refresh }: AdminProps) {
     } catch (e) { flash(String((e as Error).message)); }
   };
 
+  // the confirm word, typed loosely on a phone keyboard (รีเซ็ต / รีเซต / รีเซ็ท / reset, spaces ignored)
+  const wordOk = /^(รีเซ็?[ตท]|reset)$/i.test(word.replace(/\s+/g, '').normalize('NFC'));
   const doReset = async () => {
-    if (word.trim() !== th.admin.resetWord) return flash('พิมพ์คำว่า รีเซ็ต ให้ถูก');
-    if (hashPin(pin) !== data.campaign.adminPinHash) return flash('PIN ผู้จัดการไม่ถูกต้อง');
+    setResetErr('');
+    (document.activeElement as HTMLElement | null)?.blur(); // close the phone keyboard so messages are visible
+    if (!wordOk) return setResetErr(`พิมพ์คำว่า "${th.admin.resetWord}" ในช่องแรก`);
+    if (hashPin(pin) !== data.campaign.adminPinHash) return setResetErr('PIN ผู้จัดการไม่ถูกต้อง');
     rememberManagerPin(pin);
+    setResetBusy(true);
     try {
       await backup(`auto-before-reset${reset}`); // always back up first
       if (reset === 0) await storage.resetAll('manager');
@@ -69,8 +76,9 @@ export default function Backup({ data, refresh }: AdminProps) {
       if (reset === 3) { await storage.wipeDevice(); location.reload(); return; }
       setReset(null); setWord(''); setPin('');
       await refresh();
-      flash('รีเซ็ตแล้ว ไฟล์สำรองอัตโนมัติถูกดาวน์โหลดไว้');
-    } catch (e) { flash(String((e as Error).message)); }
+      flash('ล้างแล้ว ไฟล์สำรองอัตโนมัติถูกดาวน์โหลดไว้');
+    } catch (e) { setResetErr(String((e as Error).message)); }
+    finally { setResetBusy(false); }
   };
 
   return (
@@ -144,9 +152,13 @@ export default function Backup({ data, refresh }: AdminProps) {
           <div className="modal">
             <h3>{reset === 0 ? 'ล้างประวัติการสอยทั้งหมด (ทุกสาขา)' : reset === 1 ? `ล้างผลการสอยของ ${data.branches.find((b) => b.id === branch)?.name}` : reset === 2 ? 'เริ่มกิจกรรมใหม่ทั้งหมด' : 'ล้างเครื่อง'}</h3>
             <p className="muted small">ระบบจะดาวน์โหลดไฟล์สำรองอัตโนมัติก่อนรีเซ็ต</p>
-            <label>พิมพ์คำว่า "{th.admin.resetWord}"<input className="input" value={word} onChange={(e) => setWord(e.target.value)} /></label>
+            <label>พิมพ์คำว่า "{th.admin.resetWord}"<input className="input" value={word} autoComplete="off" onChange={(e) => { setWord(e.target.value); setResetErr(''); }} /></label>
             <label>PIN ผู้จัดการอีกครั้ง<input className="input" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
-            <div className="row-end"><button className="btn-sm" onClick={() => setReset(null)}>ยกเลิก</button><button className="btn-sm danger" onClick={doReset}>ยืนยันรีเซ็ต</button></div>
+            {resetErr && <div className="alert" role="alert">{resetErr}</div>}
+            <div className="row-end">
+              <button className="btn-sm" disabled={resetBusy} onClick={() => { setReset(null); setResetErr(''); setWord(''); setPin(''); }}>ยกเลิก</button>
+              <button className="btn-sm danger" disabled={resetBusy || !word.trim() || pin.length < 6} onClick={doReset}>{resetBusy ? 'กำลังล้าง…' : 'ยืนยัน'}</button>
+            </div>
           </div>
         </div>
       )}
