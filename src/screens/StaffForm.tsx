@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AppData } from '../App';
 import type { BranchId } from '../data/types';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { Eligibility } from '../data/storage';
 import { th } from '../i18n/th';
 import { fmtDateTime, fmtNum } from '../lib/format';
@@ -40,7 +40,7 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
 
   useEffect(() => {
     let live = true;
-    const t = setTimeout(() => { void storage.checkEligibility(device.branchId, bill || '__empty__', amount).then((e) => live && setEl(e)); }, 150);
+    const t = setTimeout(() => { void storage.checkEligibility(device.branchId, bill || '__empty__', amount).then((e) => live && setEl(e), () => live && setEl({ ok: false, code: 'offline', rights: 0, used: 0, history: [], shortBy: 0 })); }, 150);
     return () => { live = false; clearTimeout(t); };
   }, [bill, amount, device.branchId]);
 
@@ -59,7 +59,9 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
     setErr('');
     const staff = campaign.staffPins.find((s) => s.pinHash === hashPin(pin));
     if (!staff) { setErr(th.staff.badPin); setPin(''); return; }
-    const e = await storage.checkEligibility(device.branchId, bill, amount);
+    let e: Eligibility;
+    try { e = await storage.checkEligibility(device.branchId, bill, amount); }
+    catch (x) { setErr(String((x as Error).message)); return; }
     if (!e.ok) { setEl(e); return; }
     onReady({
       branchId: device.branchId, billNo: bill.trim(), billAmount: amount, customerName: name.trim(), phoneLast4: phone, staffId: staff.id,

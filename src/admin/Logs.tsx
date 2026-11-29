@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { Card, Chips, MoreMenu, PageHead, Toast } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { ChainReport, DrawFilter } from '../data/storage';
 import type { AuditLog, BranchId, Draw } from '../data/types';
 import { th } from '../i18n/th';

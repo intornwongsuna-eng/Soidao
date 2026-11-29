@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { storage } from '../data/dexieStorage';
+import { rememberManagerPin, storage } from '../data/store';
 import { hashPin } from '../lib/pin';
 import { th } from '../i18n/th';
 
@@ -22,6 +22,7 @@ export function ManagerPin({ title, onOk, onCancel }: { title?: string; onOk: ()
     const c = await storage.getCampaign();
     if (c.adminPinHash && hashPin(next) === c.adminPinHash) {
       await storage.setMeta('pinLock', { fails: 0, until: 0 });
+      rememberManagerPin(next);
       onOk();
     } else {
       const fails = lock.fails + 1;

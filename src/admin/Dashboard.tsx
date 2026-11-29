@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { Card, PageHead } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { ChainReport } from '../data/storage';
 import type { Draw, Tier } from '../data/types';
 import { evenPhases, localDayKey } from '../data/rules';

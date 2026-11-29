@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AppData } from '../App';
 import type { Draw } from '../data/types';
 import type { Session } from './StaffForm';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import { cardPng, PrizeCard } from '../ui/PrizeCard';
 import { downloadBlob } from '../lib/download';
 import { fmtDate } from '../lib/format';

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 
 export const BG_META = 'bgImageId';
 export const BG_ASSET = 'bg_photo';

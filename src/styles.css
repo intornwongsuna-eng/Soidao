@@ -361,3 +361,9 @@ textarea.input { height: auto; padding: 10px 14px; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* central database: sign-in screen and badges */
+.setup .link-btn { display: block; margin: 6px 16px 0; padding: 10px 0; border: 0; background: none; color: var(--red-d, #a3121f); font-weight: 600; font-size: 15px; text-align: left; text-decoration: underline; }
+.central-badge { margin: 8px 16px; padding: 10px 14px; border-radius: 12px; background: #E8F4EC; color: #1d5b35; font-weight: 600; }
+.connect .form { padding-top: 8px; }
+.connect .bottom { display: flex; flex-direction: column; gap: 8px; }

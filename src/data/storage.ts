@@ -14,7 +14,7 @@ export interface DrawRequest {
   ticketNo?: string;
 }
 
-export type BlockCode = 'campaign_closed' | 'not_started' | 'ended' | 'dup_bill' | 'below_min' | 'no_stock' | 'clock' | 'ticket_empty' | 'demo';
+export type BlockCode = 'campaign_closed' | 'not_started' | 'ended' | 'dup_bill' | 'below_min' | 'no_stock' | 'clock' | 'ticket_empty' | 'demo' | 'offline';
 
 export class DrawBlocked extends Error {
   constructor(public code: BlockCode, public info: Record<string, unknown> = {}) { super(code); }

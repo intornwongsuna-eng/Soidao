@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { Card, Chips, MoreMenu, PageHead, reasonIfLive, Toast, useReason } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { BranchId, Prize, Tier } from '../data/types';
 import { th } from '../i18n/th';
 import { parseCsv, prizesCsv, PRIZE_CSV_HEAD } from '../lib/csv';

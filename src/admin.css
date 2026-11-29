@@ -113,3 +113,6 @@
 .adm2-more-filters[open] summary { margin-bottom: 8px; }
 .adm2 .only-narrow ~ .adm-card:has(.only-wide) { }
 @media (max-width: 759px) { .adm2 .adm-card:has(> .only-wide:only-child) { display: none; } }
+
+.connect-modal { z-index: 60; }
+.connect-modal > .connect { position: absolute; inset: 0; max-width: 560px; margin: 0 auto; }

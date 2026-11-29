@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import type { AppData } from '../App';
 import type { BranchId } from '../data/types';
-import { storage } from '../data/dexieStorage';
+import { centralProfile, isCentral, rememberManagerPin, storage } from '../data/store';
 import { hashPin } from '../lib/pin';
 import { th } from '../i18n/th';
 
 /** First run on a device: pick the branch (locked afterwards) and set PINs. */
-export default function Setup({ data, onDone }: { data: AppData; onDone: () => void }) {
+export default function Setup({ data, onDone, onConnect }: { data: AppData; onDone: () => void; onConnect: () => void }) {
   const needPins = !data.campaign.adminPinHash;
+  const central = isCentral();
+  const profile = centralProfile();
   const [mode, setMode] = useState<BranchId | 'demo'>(data.device.branchId);
   const [m1, setM1] = useState('');
   const [m2, setM2] = useState('');
@@ -19,16 +21,23 @@ export default function Setup({ data, onDone }: { data: AppData; onDone: () => v
 
   const go = async () => {
     if (needPins && m1 !== m2) return setErr(th.setup.pinMismatch);
-    if (needPins) {
-      await storage.updateCampaign({ adminPinHash: hashPin(m1), staffPins: [{ id: 'st1', name: sName.trim(), pinHash: hashPin(sPin) }] }, 'setup');
-    }
-    await storage.setDevice(mode === 'demo' ? { mode: 'demo', setupDone: true } : { mode: 'branch', branchId: mode, setupDone: true }, 'setup');
-    onDone();
+    try {
+      if (needPins) {
+        await storage.updateCampaign({ adminPinHash: hashPin(m1), staffPins: [{ id: 'st1', name: sName.trim(), pinHash: hashPin(sPin) }] }, 'setup');
+        rememberManagerPin(m1);
+      }
+      if (central) await storage.setDevice({ setupDone: true }, 'setup'); // the account decides the branch
+      else await storage.setDevice(mode === 'demo' ? { mode: 'demo', setupDone: true } : { mode: 'branch', branchId: mode, setupDone: true }, 'setup');
+      onDone();
+    } catch (e) { setErr(String((e as Error).message)); }
   };
 
   return (
     <div className="screen setup">
       <h1>{th.setup.title}</h1>
+      {central ? (
+        <p className="central-badge">{th.central.badge(profile?.label ?? '')}{profile?.role === 'hq' ? ` · ${th.central.hq}` : ''}</p>
+      ) : (<>
       <p className="muted">{th.setup.branchQ}</p>
       <div className="choice">
         {data.branches.map((b) => (
@@ -36,6 +45,8 @@ export default function Setup({ data, onDone }: { data: AppData; onDone: () => v
         ))}
         <button className={'wide' + (mode === 'demo' ? ' on' : '')} onClick={() => setMode('demo')}>{th.setup.demo}</button>
       </div>
+      <button className="link-btn" onClick={onConnect}>{th.setup.useCentral}</button>
+      </>)}
       {needPins && (
         <div className="form">
           <label className="field"><span className="lbl">{th.setup.mgrPin}</span><input className="input" type="password" inputMode="numeric" value={m1} onChange={(e) => setM1(digits(6)(e.target.value))} /></label>

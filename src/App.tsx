@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { storage } from './data/dexieStorage';
+import { isCentral, NeedLogin, storage } from './data/store';
 import type { Branch, BranchId, Campaign, DeviceConfig, Draw, Prize, Stock } from './data/types';
 import { hasWebGL, keepAwake, perfTier, persistStorage, reducedMotion } from './ui/device';
 import { setMuted, sfx, unlockAudio } from './ui/sound';
@@ -18,6 +18,7 @@ import Reveal from './screens/Reveal';
 import Summary from './screens/Summary';
 import OddsSheet from './screens/OddsSheet';
 import Setup from './screens/Setup';
+import Connect from './screens/Connect';
 import { ManagerPin } from './ui/PinPad';
 
 const TreeScene = lazy(() => import('./three/TreeScene'));
@@ -27,6 +28,7 @@ type Tab = 'dash' | 'prizes' | 'cards' | 'settings' | 'logs' | 'backup';
 export type Screen =
   | { name: 'loading' }
   | { name: 'setup' }
+  | { name: 'connect'; signedOut: boolean }
   | { name: 'idle' }
   | { name: 'staff' }
   | { name: 'pick'; session: Session }
@@ -79,6 +81,7 @@ export default function App() {
         }
         setScreen({ name: 'idle' });
       } catch (e) {
+        if (e instanceof NeedLogin) return setScreen({ name: 'connect', signedOut: true });
         setFatal(String((e as Error)?.message ?? e));
       }
     })();
@@ -97,6 +100,13 @@ export default function App() {
   }, []);
 
   useEffect(() => { if (screen.name === 'idle') { sfx.chime(); setSelected([]); } }, [screen.name]);
+
+  // central database: other devices change stock, so the idle tree re-reads it every 30 s
+  useEffect(() => {
+    if (!isCentral() || screen.name !== 'idle') return;
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh().catch(() => undefined); }, 30_000);
+    return () => clearInterval(t);
+  }, [screen.name, refresh]);
 
   // apply a downloaded update only while the tree screen sits idle (never mid-draw)
   const [hasUpdate, setHasUpdate] = useState(updateReady());
@@ -120,7 +130,11 @@ export default function App() {
     return data.stock.filter((s) => s.branchId === b && active.has(s.prizeId)).reduce((a, s) => a + s.remaining, 0);
   }, [data]);
 
-  if (fatal) return <div className="fatal"><h2>{th.common.error}</h2><p>{fatal}</p></div>;
+  if (fatal) return (
+    <div className="fatal"><h2>{th.common.error}</h2><p>{fatal}</p>
+      <button className="btn btn-white" style={{ maxWidth: 320, margin: '16px auto 0' }} onClick={() => location.reload()}>{th.common.retry}</button></div>
+  );
+  if (screen.name === 'connect') return <Connect signedOut={screen.signedOut} onCancel={() => setScreen({ name: 'setup' })} />;
   if (!data || screen.name === 'loading') return <div className="boot"><div className="boot-star">★</div><p>{th.common.loading}</p></div>;
 
   const { device, campaign, branches } = data;
@@ -129,7 +143,7 @@ export default function App() {
   const showTree = ['idle', 'pick', 'staff', 'records', 'reveal', 'summary'].includes(screen.name);
   const treeLive = screen.name === 'idle' || screen.name === 'pick';
 
-  if (screen.name === 'setup') return <Setup data={data} onDone={async () => { const d = await refresh(); setView(d.device.branchId); setScreen({ name: 'idle' }); }} />;
+  if (screen.name === 'setup') return <Setup data={data} onConnect={() => setScreen({ name: 'connect', signedOut: false })} onDone={async () => { const d = await refresh(); setView(d.device.branchId); setScreen({ name: 'idle' }); }} />;
   if (screen.name === 'admin') {
     return (
       <Suspense fallback={<div className="boot"><p>{th.common.loading}</p></div>}>

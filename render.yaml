@@ -11,11 +11,16 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Optional central database (docs/central-db-setup.md). Set these two in the Render dashboard
+      # (Environment) so devices only need the branch e-mail + password. Public values, never service_role.
+      #   VITE_SUPABASE_URL       https://<project>.supabase.co
+      #   VITE_SUPABASE_ANON_KEY  the project's publishable / anon key
     headers:
-      # security: everything (fonts, 3D, images) ships with the app, nothing loads from other sites
+      # security: everything (fonts, 3D, images) ships with the app; the only other site it talks to is
+      # the optional central database (Supabase)
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
       - path: /*
         name: X-Content-Type-Options
         value: nosniff

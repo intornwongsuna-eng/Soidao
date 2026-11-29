@@ -3,7 +3,7 @@ import type { AppData } from '../App';
 import type { Draw } from '../data/types';
 import type { TreeApi } from '../three/TreeScene';
 import type { Session } from './StaffForm';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import { DrawBlocked } from '../data/storage';
 import { pick } from '../engine/odds';
 import { secureRandom } from '../lib/random';

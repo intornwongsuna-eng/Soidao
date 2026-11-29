@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { PageHead } from './Admin';
 import { Card, Toast } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { centralProfile, disconnectCentral, isCentral, rememberManagerPin, storage } from '../data/store';
+import Connect from '../screens/Connect';
 import type { BackupFile, PrizeConfigFile } from '../data/storage';
 import type { BranchId } from '../data/types';
 import { downloadBlob, downloadJson, readFileText, stamp } from '../lib/download';
@@ -25,6 +26,9 @@ export default function Backup({ data, refresh }: AdminProps) {
   const configRef = useRef<HTMLInputElement>(null);
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 4000); };
   const live = data.campaign.status === 'live';
+  const central = isCentral();
+  const profile = centralProfile();
+  const [connect, setConnect] = useState(false);
 
   const backup = async (tag = 'backup') => {
     const b = await storage.exportBackup();
@@ -56,6 +60,7 @@ export default function Backup({ data, refresh }: AdminProps) {
   const doReset = async () => {
     if (word.trim() !== th.admin.resetWord) return flash('พิมพ์คำว่า รีเซ็ต ให้ถูก');
     if (hashPin(pin) !== data.campaign.adminPinHash) return flash('PIN ผู้จัดการไม่ถูกต้อง');
+    rememberManagerPin(pin);
     try {
       await backup(`auto-before-reset${reset}`); // always back up first
       if (reset === 1) await storage.resetBranch(branch, 'manager');
@@ -70,12 +75,29 @@ export default function Backup({ data, refresh }: AdminProps) {
   return (
     <div className="adm-grid">
       <PageHead title={th.admin.tabs.backup} desc={th.admin.pages.backup} />
+      <Card title="ฐานข้อมูลกลาง">
+        {central ? (
+          <>
+            <p className="central-badge" style={{ margin: 0 }}>✓ {th.central.badge(profile?.label ?? '')}</p>
+            <p className="muted small">สต็อก ประวัติการสอย และภาพการ์ดอยู่บนเซิร์ฟเวอร์ ทุกเครื่องเห็นข้อมูลชุดเดียวกัน · ตอนสอยต้องมีอินเทอร์เน็ต</p>
+            <div className="row-gap">
+              <button className="btn-sm" onClick={async () => { if (!confirm('ออกจากระบบฐานข้อมูลกลางบนเครื่องนี้? ข้อมูลบนเซิร์ฟเวอร์ยังอยู่ครบ')) return; await disconnectCentral(); location.reload(); }}>ออกจากระบบบนเครื่องนี้</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="muted small">ตอนนี้เก็บข้อมูลในเครื่องนี้เท่านั้น ถ้าต้องการให้หลายเครื่อง/หลายสาขาใช้สต็อกร่วมกันและสำนักงานใหญ่ดูยอดสดได้ ให้เข้าสู่ระบบด้วยบัญชีสาขา (ข้อมูลในเครื่องนี้จะไม่ถูกย้ายขึ้นไปอัตโนมัติ)</p>
+            <div className="row-gap"><button className="btn-sm primary" onClick={() => setConnect(true)}>เชื่อมฐานข้อมูลกลาง</button></div>
+          </>
+        )}
+      </Card>
+      {connect && <div className="modal-back connect-modal"><Connect onCancel={() => setConnect(false)} /></div>}
       <Card title="สำรองข้อมูล">
         <p className="muted small">เก็บข้อมูลทั้งหมดของเครื่องนี้ (การสอย รางวัล ภาพการ์ด) ไว้ในไฟล์เดียว ใช้ย้ายไปเครื่องใหม่ถ้ามือถือเสีย ควรกดทุกวันหลังปิดร้าน แล้วส่งไฟล์เก็บไว้นอกเครื่อง</p>
         <div className="row-gap">
           <button className="btn-sm primary" onClick={() => backup()}>⤓ ดาวน์โหลดไฟล์สำรอง</button>
           <button className="btn-sm" onClick={async () => { const day = localDayKey(Date.now()); downloadBlob(drawsCsv(await storage.listDraws({ day }), data.branches), `soi-dao-${day}.csv`); }}>⤓ รายงานวันนี้ (เปิดใน Excel)</button>
-          <button className="btn-sm" onClick={() => restoreRef.current?.click()}>กู้คืนจากไฟล์สำรอง</button>
+          {!central && <button className="btn-sm" onClick={() => restoreRef.current?.click()}>กู้คืนจากไฟล์สำรอง</button>}
           <input ref={restoreRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); e.target.value = ''; }} />
         </div>
       </Card>

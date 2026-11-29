@@ -478,4 +478,3 @@ function pickKeys<T extends object>(o: T, keys: string[]) {
 }
 function startOfDay(t: number) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
 
-export const storage: Storage & { db: DB } = new DexieStorage();

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { PageHead } from './Admin';
 import { Card, reasonIfLive, Toast, useReason } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { rememberManagerPin, storage } from '../data/store';
 import type { BranchId, Campaign, DrawMode } from '../data/types';
 import { evenPhases, MAX_STARS } from '../data/rules';
 import { fromLocalInput, toLocalInput } from '../lib/format';
@@ -54,6 +54,7 @@ export default function Settings({ data, refresh }: AdminProps) {
   const changeMgr = async () => {
     if (!/^\d{6}$/.test(mgr.a) || mgr.a !== mgr.b) return flash('PIN ผู้จัดการต้องเป็นเลข 6 หลักและตรงกันทั้งสองช่อง');
     await storage.updateCampaign({ adminPinHash: hashPin(mgr.a) }, 'manager', 'เปลี่ยน PIN ผู้จัดการ');
+    rememberManagerPin(mgr.a);
     setMgr({ a: '', b: '' });
     flash('เปลี่ยน PIN ผู้จัดการแล้ว');
   };

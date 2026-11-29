@@ -3,7 +3,7 @@ import type { AdminProps } from './Admin';
 import { PageHead } from './Admin';
 import { th } from '../i18n/th';
 import { Card, reasonIfLive, Toast, useReason } from './Admin';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { Prize } from '../data/types';
 import { toBackdropWebp, toCardWebp } from '../lib/image';
 import { BG_ASSET, BG_META } from '../ui/Backdrop';

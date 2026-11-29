@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppData } from '../App';
 import type { Draw } from '../data/types';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import { localDayKey } from '../data/rules';
 import { hashPin } from '../lib/pin';
 import { fmtDate, fmtDateTime, fmtNum } from '../lib/format';

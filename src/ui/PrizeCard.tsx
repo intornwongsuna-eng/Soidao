@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { CardTemplate, Tier } from '../data/types';
 import { th } from '../i18n/th';
 

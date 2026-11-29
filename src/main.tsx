@@ -15,6 +15,7 @@ import './admin.css';
 import App from './App';
 import ErrorBoundary from './ui/ErrorBoundary';
 import { markUpdateReady, setUpdater } from './ui/update';
+import { chooseBackend } from './data/store';
 
 const updateSW = registerSW({
   immediate: true,
@@ -30,4 +31,6 @@ const Crashed = () => (
     <button className="btn btn-white" style={{ maxWidth: 320, margin: '16px auto 0' }} onClick={() => location.reload()}>แตะเพื่อเปิดใหม่</button>
   </div>
 );
-createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary fallback={<Crashed />}><App /></ErrorBoundary></StrictMode>);
+// local database by default; the central database when this device was signed in to it
+void chooseBackend().catch((e) => console.error(e)).finally(() =>
+  createRoot(document.getElementById('root')!).render(<StrictMode><ErrorBoundary fallback={<Crashed />}><App /></ErrorBoundary></StrictMode>));

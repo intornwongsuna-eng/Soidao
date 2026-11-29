@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AppData } from '../App';
 import type { BranchId, Tier } from '../data/types';
-import { storage } from '../data/dexieStorage';
+import { storage } from '../data/store';
 import type { OddsResult } from '../engine/odds';
 import { th } from '../i18n/th';
 import { fmtPct } from '../lib/format';
