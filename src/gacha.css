@@ -1,0 +1,111 @@
+/* =========================================================
+   Records page · multi-select · gacha reveal · multi summary
+   (loaded after styles.css)
+   ========================================================= */
+.link-row { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; }
+
+.records { background: var(--cream); padding: 0; overflow: hidden; pointer-events: auto; }
+.records .form { gap: 14px; }
+.rec-tools { padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
+.rec-tools .seg { padding: 0; }
+.rec-list { flex: 1; overflow-y: auto; padding: 4px 16px calc(24px + var(--sab)); display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+.rec-empty { text-align: center; color: var(--ink-2); padding: 40px 0; }
+.rec-item { background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 12px 14px; display: flex; gap: 12px; align-items: center; border-left: 6px solid #A9B0BA; }
+.rec-item.t-gold { border-left-color: #E0A72E; }
+.rec-item.t-green { border-left-color: var(--green); }
+.rec-item.st-void { opacity: .55; }
+.rec-main { flex: 1; min-width: 0; }
+.rec-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rec-tier { font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 8px; background: #EEF1F5; color: #4a5160; }
+.rec-tier.tier-gold { background: #FFF1CC; color: #7a5200; }
+.rec-tier.tier-green { background: #DDF5E6; color: var(--green-d); }
+.rec-status { font-size: 13px; padding: 1px 8px; border-radius: 8px; background: #F3EFEA; color: var(--ink-2); }
+.rec-status.st-revealed { background: #FDE8EA; color: var(--red-d); font-weight: 700; }
+.rec-status.st-redeemed { background: #DDF5E6; color: var(--green-d); }
+.rec-prize { display: block; font-size: 18px; margin-top: 4px; line-height: 1.3; }
+.rec-code { font-family: ui-monospace, Consolas, monospace; font-size: 17px; color: var(--red); letter-spacing: .5px; }
+.rec-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.rec-actions { display: flex; flex-direction: column; gap: 8px; width: 150px; flex: none; }
+.rec-actions .btn { height: 48px; font-size: 16px; border-radius: 24px; }
+@media (max-width: 520px) {
+  .rec-item { flex-direction: column; align-items: stretch; }
+  .rec-actions { width: auto; flex-direction: row; }
+  .rec-actions .btn { flex: 1; }
+}
+@media (min-width: 600px) { .records { max-width: 760px; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,.3); } }
+
+.multi-row { display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; }
+.sel-count { font-weight: 700; font-size: 17px; background: rgba(0,0,0,.28); padding: 6px 14px; border-radius: 16px; }
+.btn-mini { height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #fff; color: var(--red-d); font-weight: 700; font-size: 15px; }
+.btn-mini.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.6); }
+.btn-mini:disabled { opacity: .5; }
+
+/* ---------- gacha reveal ---------- */
+.gacha.best-gold { --hint: 255, 201, 60; }
+.gacha.best-silver { --hint: 159, 194, 255; }
+.gacha.best-green { --hint: 95, 227, 154; }
+.gacha .rv-bg { background: radial-gradient(80% 60% at 50% 42%, #2a0a2e 0%, #12051a 55%, #050208 100%); opacity: 0; animation: rvIn .5s ease forwards; }
+@keyframes rvIn { to { opacity: .96; } }
+.gacha .rv-rays { position: absolute; left: 50%; top: 46%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--hint), .16) 0 5deg, transparent 5deg 16deg);
+  -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 70%); mask: radial-gradient(closest-side, #000 12%, transparent 70%);
+  animation: spin 22s linear infinite; transition: opacity .8s; }
+.gacha.phase-cards .rv-rays, .gacha.phase-done .rv-rays { opacity: 1; }
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.gacha .fly-star { z-index: 7; transition: transform .75s cubic-bezier(.5,0,.2,1); }
+.rv-grid { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: grid; z-index: 5; justify-content: center; }
+.rv-card { aspect-ratio: 2 / 3; perspective: 1000px; cursor: pointer; position: relative; animation: cardDrop .55s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes cardDrop { from { transform: translateY(-40px) scale(.4); opacity: 0; } }
+.rv-card .card3d { width: 100%; height: 100%; }
+.rv-card .face { container-type: inline-size; }
+/* the hint: the face-down card glows in its tier colour and pulses; gold also trembles */
+.rv-card.hint-gold { --c: 255, 201, 60; }
+.rv-card.hint-silver { --c: 159, 194, 255; }
+.rv-card.hint-green { --c: 95, 227, 154; }
+.rv-card:not(.is-open) { filter: drop-shadow(0 0 14px rgba(var(--c), .85)) drop-shadow(0 0 34px rgba(var(--c), .45));
+  animation: cardDrop .55s cubic-bezier(.2,.9,.3,1.25) both, hintPulse 1.1s ease-in-out .6s infinite; }
+.rv-card.hint-gold:not(.is-open) { animation: cardDrop .55s cubic-bezier(.2,.9,.3,1.25) both, hintPulse .8s ease-in-out .6s infinite, shake .5s ease-in-out .9s infinite; }
+@keyframes hintPulse { 50% { filter: drop-shadow(0 0 22px rgba(var(--c), 1)) drop-shadow(0 0 50px rgba(var(--c), .6)); } }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.4deg); } 75% { transform: rotate(1.4deg); } }
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.hint-ring { position: absolute; inset: -3px; border-radius: 9cqw; pointer-events: none; padding: 4px;
+  background: conic-gradient(from var(--a), rgba(var(--c), 0) 0deg, rgba(var(--c), 1) 60deg, rgba(var(--c), 0) 120deg, rgba(var(--c), 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ringSpin 1.6s linear infinite; }
+@keyframes ringSpin { to { --a: 360deg; } }
+.rv-card.is-open { filter: drop-shadow(0 0 18px rgba(var(--c), .6)); }
+.rv-foot { position: absolute; left: 0; right: 0; bottom: calc(28px + var(--sab)); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 8; padding: 0 16px; }
+.rv-foot .btn { max-width: 420px; }
+.rv-foot .skip { position: static; }
+
+/* ---------- multi summary ---------- */
+.sum-count { color: #fff; opacity: .9; margin-top: 2px; }
+.sum-grid { display: flex; gap: 10px; overflow-x: auto; padding: 10px 16px 4px; justify-content: safe center; -webkit-overflow-scrolling: touch; }
+.sum-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.sum-item .code { color: #fff; font-size: 14px; background: rgba(0,0,0,.25); padding: 2px 8px; border-radius: 8px; }
+.summary .cardbox.sm { width: clamp(96px, 26vw, 150px); margin: 0; }
+.summary.multi .info .r span { flex: 1; color: var(--ink); }
+.bg-preview { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-card:not(.is-open), .hint-ring { animation: none !important; }
+}
+
+/* ---------- A2 prize editing ---------- */
+.prize-tbl tr.clickable { cursor: pointer; }
+.prize-tbl tr.clickable:hover td { background: #FBF6EE; }
+.tag-off { margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 6px; background: #eee; color: #777; }
+.prize-edit { width: min(860px, 100%); }
+.pe-body { display: flex; gap: 18px; flex-wrap: wrap; }
+.pe-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.pe-preview .card-thumb.lg { width: 190px; }
+.pe-form { flex: 1; min-width: 280px; }
+.stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.stock-cell { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.stock-cell.bad { border-color: var(--red); background: #FDE8EA; }
+.sc-name { font-weight: 700; font-size: 15px; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 22px; font-weight: 700; flex: none; }
+.stepper input { width: 100%; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line); text-align: center; font-size: 18px; font-weight: 700; }
+.pe-problems { list-style: none; margin-top: 10px; color: var(--red-d); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.adm-head .ver { opacity: .55; font-size: 12px; margin-left: 6px; }

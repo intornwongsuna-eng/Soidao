@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# local test PINs: never commit
+dev-test-pins.md
+.vite/
+*.log
+*.tsbuildinfo

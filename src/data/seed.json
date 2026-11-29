@@ -1,0 +1,39 @@
+{
+  "branches": [
+    { "id": "b1", "name": "สาขา 1", "code": "S1", "color": "#FFD15C", "order": 1 },
+    { "id": "b3", "name": "สาขา 3", "code": "S3", "color": "#7FE0A8", "order": 2 },
+    { "id": "siam", "name": "SIAM", "code": "SM", "color": "#9FC9FF", "order": 3 },
+    { "id": "bangna", "name": "บางนา", "code": "BN", "color": "#FFB1C8", "order": 4 }
+  ],
+  "prizes": [
+    { "id": "p01", "name": "Ulthera Prime 300 line", "tier": "gold", "stock": { "b3": 1, "b1": 0, "siam": 1, "bangna": 1 } },
+    { "id": "p02", "name": "Oligio X 300 shot", "tier": "gold", "stock": { "b3": 1, "b1": 1, "siam": 1, "bangna": 1 } },
+    { "id": "p03", "name": "XERF 300 shot", "tier": "gold", "stock": { "b3": 1, "b1": 0, "siam": 1, "bangna": 0 } },
+    { "id": "p04", "name": "MPT 500 shots", "tier": "gold", "stock": { "b3": 1, "b1": 0, "siam": 1, "bangna": 1 } },
+    { "id": "p05", "name": "UF3 300 shot", "tier": "gold", "stock": { "b3": 0, "b1": 2, "siam": 0, "bangna": 0 } },
+    { "id": "p06", "name": "Density 300 shot", "tier": "gold", "stock": { "b3": 2, "b1": 0, "siam": 2, "bangna": 0 } },
+    { "id": "p07", "name": "Inmode Lifting", "tier": "gold", "stock": { "b3": 2, "b1": 0, "siam": 2, "bangna": 0 } },
+    { "id": "p08", "name": "RedTouch Pro (หน้า+เหนียง)", "tier": "gold", "stock": { "b3": 5, "b1": 0, "siam": 5, "bangna": 5 } },
+    { "id": "p09", "name": "PicoSure Pro 1 ครั้ง", "tier": "gold", "stock": { "b3": 5, "b1": 0, "siam": 5, "bangna": 0 } },
+    { "id": "p10", "name": "Pico 755/532/1064 nm 1 ครั้ง", "tier": "gold", "stock": { "b3": 10, "b1": 0, "siam": 10, "bangna": 10 } },
+    { "id": "p11", "name": "LHALA PEEL 1 ครั้ง", "tier": "silver", "stock": { "b3": 20, "b1": 20, "siam": 20, "bangna": 20 } },
+    { "id": "p12", "name": "Signature Program 1 ครั้ง", "tier": "silver", "stock": { "b3": 10, "b1": 10, "siam": 10, "bangna": 10 } },
+    { "id": "p13", "name": "Y-Selected Mask 1 ครั้ง", "tier": "silver", "stock": { "b3": 20, "b1": 20, "siam": 20, "bangna": 20 } },
+    { "id": "p14", "name": "โบเกาหลี Upper Face", "tier": "silver", "stock": { "b3": 5, "b1": 5, "siam": 5, "bangna": 5 } },
+    { "id": "p15", "name": "โบเกาหลี 50 u", "tier": "silver", "stock": { "b3": 5, "b1": 5, "siam": 5, "bangna": 5 } },
+    { "id": "p16", "name": "Nabota Upper Face", "tier": "silver", "stock": { "b3": 5, "b1": 5, "siam": 5, "bangna": 5 } },
+    { "id": "p17", "name": "Nabota 50u", "tier": "silver", "stock": { "b3": 3, "b1": 3, "siam": 3, "bangna": 3 } },
+    { "id": "p18", "name": "Xeomin Upper Face", "tier": "silver", "stock": { "b3": 3, "b1": 3, "siam": 3, "bangna": 3 } },
+    { "id": "p19", "name": "Vitaran 1 syringe", "tier": "silver", "stock": { "b3": 2, "b1": 2, "siam": 2, "bangna": 2 } },
+    { "id": "p20", "name": "กำจัดขนรักแร้ 1 ครั้ง", "tier": "silver", "stock": { "b3": 20, "b1": 20, "siam": 0, "bangna": 0 } },
+    { "id": "p21", "name": "Plasmalis 1 ครั้ง", "tier": "green", "stock": { "b3": 20, "b1": 0, "siam": 20, "bangna": 20 } },
+    { "id": "p22", "name": "ส่วนลดทันที 100.-", "tier": "green", "stock": { "b3": 15, "b1": 15, "siam": 15, "bangna": 15 } },
+    { "id": "p23", "name": "ส่วนลดทันที 200.-", "tier": "green", "stock": { "b3": 15, "b1": 15, "siam": 15, "bangna": 15 } },
+    { "id": "p24", "name": "ส่วนลดทันที 300.-", "tier": "green", "stock": { "b3": 10, "b1": 10, "siam": 10, "bangna": 10 } },
+    { "id": "p25", "name": "ส่วนลดทันที 500.-", "tier": "green", "stock": { "b3": 5, "b1": 5, "siam": 5, "bangna": 5 } },
+    { "id": "p26", "name": "ส่วนลดบิลถัดไป 1,000.-", "tier": "green", "condition": "ใช้กับบิลถัดไปที่มียอดซื้อ 10,000 บาทขึ้นไป", "stock": { "b3": 2, "b1": 2, "siam": 2, "bangna": 2 } },
+    { "id": "p27", "name": "ส่วนลดบิลถัดไป 2,000.-", "tier": "green", "condition": "ใช้กับบิลถัดไปที่มียอดซื้อ 15,000 บาทขึ้นไป", "stock": { "b3": 2, "b1": 2, "siam": 2, "bangna": 2 } },
+    { "id": "p28", "name": "ส่วนลดบิลถัดไป 3,000.-", "tier": "green", "condition": "ใช้กับบิลถัดไปที่มียอดซื้อ 20,000 บาทขึ้นไป", "stock": { "b3": 2, "b1": 2, "siam": 2, "bangna": 2 } },
+    { "id": "p29", "name": "ส่วนลดบิลถัดไป 5,000.-", "tier": "green", "condition": "ใช้กับบิลถัดไปที่มียอดซื้อ 35,000 บาทขึ้นไป", "stock": { "b3": 2, "b1": 2, "siam": 2, "bangna": 2 } }
+  ]
+}
