@@ -13,7 +13,7 @@ export function useCardUrl(id: string | null | undefined) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let u: string | null = null, live = true;
-    if (id) void storage.getCard(id).then((c) => { if (c && live) { u = URL.createObjectURL(c.blob); setUrl(u); } });
+    if (id) void storage.getCard(id).then((c) => { if (c && live) { u = URL.createObjectURL(c.blob); setUrl(u); } }, () => undefined);
     else setUrl(null);
     return () => { live = false; if (u) URL.revokeObjectURL(u); };
   }, [id]);
@@ -43,7 +43,7 @@ export function PrizeCard({ name, tier, template, imageId, demo, cond }: { name:
 
 export function CardBack() {
   const [backId, setBackId] = useState<string | null>(null);
-  useEffect(() => { void storage.getMeta<string>('cardBackId').then((v) => setBackId(v ?? null)); }, []);
+  useEffect(() => { void storage.getMeta<string>('cardBackId').then((v) => setBackId(v ?? null), () => undefined); }, []);
   const img = useCardUrl(backId);
   if (img) return <div className="pcard pcard-img"><img src={img} alt="" /></div>;
   return (

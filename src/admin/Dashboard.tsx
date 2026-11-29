@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { Card, PageHead } from './Admin';
-import { storage, isCentral } from '../data/store';
+import { centralProfile, storage, isCentral } from '../data/store';
 import type { ChainReport } from '../data/storage';
 import type { Draw, Tier } from '../data/types';
 import { evenPhases, localDayKey } from '../data/rules';
@@ -32,10 +32,11 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
   const practiceDraws = draws.length; // current-round draws while the campaign is still a draft are practice
   const warns: string[] = [];
   if (!device.lastBackupAt || Date.now() - device.lastBackupAt > 24 * 3600_000) warns.push(th.admin.warn.backup);
-  if (usage !== null && usage > 0.9) warns.push(th.admin.warn.storage);
+  const central = isCentral();
+  if (!central && usage !== null && usage > 0.9) warns.push(th.admin.warn.storage);
   if (chain && !chain.ok) warns.push(th.admin.warn.chain);
   if (lastAt && Date.now() < lastAt - 60_000) warns.push(th.admin.warn.clock);
-  if (persisted === false) warns.push(th.admin.warn.persist);
+  if (!central && persisted === false) warns.push(th.admin.warn.persist); // central: data lives on the server
   if (!campaign.adApprovalNo || !campaign.permitNo) warns.push(th.admin.warn.permits);
   for (const b of branches) {
     const st = stock.filter((s) => s.branchId === b.id);
@@ -100,7 +101,7 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
       <Card title={th.admin.dash.perBranch} right={
         <button className="btn-sm" onClick={async () => downloadBlob(drawsCsv(await storage.listDraws({ day: today }), branches), `soi-dao-all-${today}.csv`)}>⤓ {th.admin.dash.todayReportShort}</button>}>
         <div className="adm2-stats">
-          {branches.map((b) => {
+          {branches.filter((b) => !central || centralProfile()?.role === 'hq' || b.id === device.branchId).map((b) => {
             const bd = draws.filter((d) => d.branchId === b.id && d.status !== 'void');
             const st = stock.filter((s) => s.branchId === b.id);
             const byTier = (t: Tier) => st.filter((s) => tierOf.get(s.prizeId) === t).reduce((a, s) => a + s.remaining, 0);

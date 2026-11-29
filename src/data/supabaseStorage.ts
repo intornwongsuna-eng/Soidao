@@ -48,6 +48,8 @@ export class SupabaseStorage implements Storage {
   profile: Profile | null = null;
   private managerPin = '';
   private cards = new Map<string, CardAsset>();
+  /** Shared settings (card back, background photo) rarely change: read once per app start. */
+  private meta = new Map<string, unknown>();
 
   constructor(private client: RpcClient, readonly local: DexieStorage = new DexieStorage(), private onSignOut?: () => Promise<void>) {}
 
@@ -63,6 +65,7 @@ export class SupabaseStorage implements Storage {
       if (code && BLOCK_CODES.has(code)) throw new DrawBlocked(code as BlockCode);
       if (code) throw new Error(MESSAGES[code] ?? code);
       if (isNetwork(m)) throw new OfflineError();
+      if (/JWT|refresh token|not authenticated/i.test(m)) throw new Error('หมดเวลาเข้าสู่ระบบ ปิดแอปแล้วเปิดใหม่ หรือเข้าสู่ระบบอีกครั้ง');
       if (/Could not find the function/i.test(m)) throw new Error('ฐานข้อมูลกลางยังไม่ได้อัปเดต: รันไฟล์ SQL ใหม่ใน supabase/migrations (ดูคู่มือตั้งค่า)');
       throw new Error(m);
     }
@@ -160,14 +163,19 @@ export class SupabaseStorage implements Storage {
   // ---------- shared settings and pictures ----------
   async getMeta<T>(key: string) {
     if (LOCAL_META.has(key)) return this.local.getMeta<T>(key);
-    return ((await this.rpc<T | null>('kvk_get_meta', { p_key: key })) ?? undefined) as T | undefined;
+    if (this.meta.has(key)) return this.meta.get(key) as T | undefined;
+    const v = ((await this.rpc<T | null>('kvk_get_meta', { p_key: key })) ?? undefined) as T | undefined;
+    this.meta.set(key, v);
+    return v;
   }
   async setMeta(key: string, value: unknown) {
     if (LOCAL_META.has(key)) return this.local.setMeta(key, value);
     await this.rpc('kvk_set_meta', { p_pin: this.pin(), p_key: key, p_value: value ?? null });
+    this.meta.set(key, value ?? undefined);
   }
   async putCard(blob: Blob, width: number, height: number, fixedId?: string) {
     const id = fixedId ?? 'card_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+    this.cards.delete(fixedId ?? '');
     await this.rpc('kvk_put_asset', { p_pin: this.pin(), p_id: id, p_mime: blob.type || 'image/webp', p_data: await blobToBase64(blob), p_w: width, p_h: height });
     const asset = { id, blob, width, height, createdAt: Date.now() };
     this.cards.set(id, asset);
@@ -245,7 +253,7 @@ export class SupabaseStorage implements Storage {
   // ---------- resets ----------
   async resetBranch(branchId: BranchId) { await this.rpc('kvk_reset_branch', { p_pin: this.pin(), p_branch: branchId }); }
   async resetCampaign() { await this.rpc('kvk_reset_campaign', { p_pin: this.pin() }); }
-  async resetAll() { await this.rpc('kvk_reset_all', { p_pin: this.pin() }); }
+  async resetAll(_actor?: string) { await this.rpc('kvk_reset_all', { p_pin: this.pin() }); }
   /** Signs this device out and clears it. The data stays on the server. */
   async wipeDevice() {
     await this.onSignOut?.();

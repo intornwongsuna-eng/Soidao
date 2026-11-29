@@ -140,7 +140,7 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
               {rb.capped ? <small>{th.staff.capped(campaign.maxDrawsPerBill)}</small> : rb.toNext > 0 && <small>{th.staff.toNext(fmtNum(rb.toNext))}</small>}
             </>}
             {billOk && el.used === 0 && <small>{th.staff.billNew}</small>}</div>
-        ) : <div><small>{th.staff.rule(campaign.maxDrawsPerBill)}</small></div>}
+        ) : <div><small>{th.staff.rule(campaign.maxDrawsPerBill, fmtNum(campaign.minSpend))}</small></div>}
       </div>
 
       <div className="bottom">

@@ -43,7 +43,7 @@ export const th = {
     short: (n: string) => `ยังขาดอีก ${n} บาท`,
     rights: (n: number) => `ได้ ${n} สิทธิ์`,
     rightsLeft: (left: number, total: number) => `เหลือ ${left} จาก ${total} สิทธิ์`,
-    rule: (max: number) => `1 บิล สอยได้สูงสุด ${max} ดวง`,
+    rule: (max: number, min: string) => max === 1 ? `บิลละ 1 สิทธิ์ (ยอด ${min} บาทขึ้นไป)` : `1 บิล สอยได้สูงสุด ${max} ดวง`,
     calc: (amount: string, min: string, n: number) => `${amount} ÷ ${min} = ${n} สิทธิ์ (ปัดเศษลง)`,
     capped: (max: number) => `ครบเพดาน ${max} สิทธิ์ต่อบิล`,
     toNext: (n: string) => `ซื้อเพิ่มอีก ${n} บาท ได้เพิ่ม 1 สิทธิ์`,

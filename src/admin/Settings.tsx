@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { PageHead } from './Admin';
 import { Card, reasonIfLive, Toast, useReason } from './Admin';
-import { rememberManagerPin, storage } from '../data/store';
+import { centralProfile, isCentral, rememberManagerPin, storage } from '../data/store';
 import type { BranchId, Campaign, DrawMode } from '../data/types';
 import { evenPhases, MAX_STARS } from '../data/rules';
 import { fromLocalInput, toLocalInput } from '../lib/format';
@@ -139,10 +139,12 @@ export default function Settings({ data, refresh }: AdminProps) {
 
       <Card title="เครื่องนี้">
         <div className="form-grid">
-          <label>ใช้งานเป็น<select className="input" value={data.device.mode === 'demo' ? 'demo' : data.device.branchId}
+          {isCentral() && centralProfile()?.role === 'branch'
+            ? <label>ใช้งานเป็น<input className="input" readOnly value={`${centralProfile()?.label ?? ''} (ตามบัญชีที่เข้าสู่ระบบ)`} /></label>
+            : <label>ใช้งานเป็น<select className="input" value={data.device.mode === 'demo' ? 'demo' : data.device.branchId}
             onChange={(e) => void setDevice(e.target.value === 'demo' ? { mode: 'demo' } : { mode: 'branch', branchId: e.target.value as BranchId })}>
             {data.branches.map((b) => <option key={b.id} value={b.id}>เครื่องประจำ {b.name}</option>)}
-            <option value="demo">โหมดสาธิตทุกสาขา (สุ่มจริงไม่ได้)</option></select></label>
+            <option value="demo">โหมดสาธิตทุกสาขา (สุ่มจริงไม่ได้)</option></select></label>}
           <label>ที่มาของผลรางวัล<select className="input" value={data.device.source} onChange={(e) => void setDevice({ source: e.target.value as 'web' | 'ticket' })}>
             <option value="web">สุ่มในเว็บ</option><option value="ticket">สลากจริง (พนักงานกรอกรางวัลบนสลาก)</option></select></label>
         </div>
