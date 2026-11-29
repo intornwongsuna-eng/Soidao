@@ -109,3 +109,37 @@
 .stepper input { width: 100%; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line); text-align: center; font-size: 18px; font-weight: 700; }
 .pe-problems { list-style: none; margin-top: 10px; color: var(--red-d); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .adm-head .ver { opacity: .55; font-size: 12px; margin-left: 6px; }
+
+/* ---------- prize card text scales with the card, never breaks a word in the middle ---------- */
+.pcard { padding: 7% 6% 6%; }
+.pc-ribbon { font-size: max(9px, 6.2cqw); padding: .6cqw 5cqw; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pc-ribbon .rb-short { display: none; }
+.pc-medal { width: 34%; margin: 6% 0 4%; border-width: max(2px, 1.6cqw); }
+.pc-medal span { font-size: 19cqw; }
+/* longest word (--lw chars) must fit the inner width: ~150cqw / chars, capped at 12.5cqw */
+.pc-name { font-size: min(12.5cqw, calc(150cqw / var(--lw, 8))); line-height: 1.15; word-break: normal; overflow-wrap: normal;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-sub { font-size: 7cqw; }
+.pc-foot { font-size: 5.6cqw; }
+@container (max-width: 170px) {
+  .pc-ribbon { font-size: 9cqw; }
+  .pc-ribbon .rb-long { display: none; }
+  .pc-ribbon .rb-short { display: inline; }
+  .pc-foot { display: none; }
+  .pc-sub { font-size: 8cqw; }
+}
+
+/* ---------- multi summary: every card fits the width, no sideways scrolling ---------- */
+.sum-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 560px;
+  margin: 0 auto; padding: 10px 14px 4px; overflow: visible; justify-content: stretch; }
+.sum-item { min-width: 0; }
+.summary .cardbox.sm { width: 100%; max-width: 180px; margin: 0 auto; }
+.sum-item .code { font-size: clamp(11px, 3vw, 14px); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* the card's own border/radius (in cqw) must measure the card, not the screen: make every card holder a size container */
+.cardbox, .card-thumb, .rv-card .face, .card-wrap .face { container-type: inline-size; }
+@container (max-width: 170px) {
+  .pcard { justify-content: center; gap: 3%; border-width: max(3px, 2.4cqw); }
+  .pc-medal { margin: 4% 0 2%; }
+}
+.summary.multi .sum-body { justify-content: flex-start; }

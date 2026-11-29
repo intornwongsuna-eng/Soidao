@@ -54,7 +54,7 @@ export default function Summary({ data, draws, session, demo, onNext, onDone }: 
         {multi ? (
           <>
             <p className="sum-count">{th.summary.gotN(draws.length)}</p>
-            <div className="sum-grid">
+            <div className="sum-grid" style={{ ['--cols' as string]: draws.length <= 3 ? draws.length : draws.length === 4 ? 2 : 3 }}>
               {draws.map((d) => {
                 const p = prizeOf(d);
                 return (

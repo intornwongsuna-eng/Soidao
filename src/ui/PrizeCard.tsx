@@ -28,11 +28,11 @@ export function PrizeCard({ name, tier, template, imageId, demo }: { name: strin
   const [title, sub] = splitName(template?.title || name);
   return (
     <div className={`pcard pcard-${tier}`} style={{ background: `linear-gradient(160deg, ${st.bg[0]} 0%, ${st.bg[1]} 45%, ${st.bg[2]} 100%)`, borderColor: st.border, color: st.ink }}>
-      <span className="pc-ribbon" style={{ background: accent }}>{th.tierLong[tier]}</span>
+      <span className="pc-ribbon" style={{ background: accent }}><span className="rb-long">{th.tierLong[tier]}</span><span className="rb-short">{th.tier[tier]}</span></span>
       <div className="pc-medal" style={{ background: accent, borderColor: st.border }}>
         <span>{template?.icon || '★'}</span>
       </div>
-      <div className="pc-name">{title}</div>
+      <div className="pc-name" style={{ ['--lw' as string]: longestWord(title) }}>{title}</div>
       {sub && <div className="pc-sub">{sub}</div>}
       <div className="pc-foot">★ KVK สอยดาวคริสต์มาส</div>
       {demo && <span className="demo-stamp">{th.reveal.demo}</span>}
@@ -51,6 +51,12 @@ export function CardBack() {
       <b>KVK</b><small>Christmas Star</small>
     </div>
   );
+}
+
+/** Length of the longest space-separated word (min 6), so the name font can shrink until that word fits on one line. */
+export function longestWord(t: string) {
+  // Thai above/below marks (U+0E31, U+0E34-0E3A, U+0E47-0E4E) take no width, so they are not counted
+  return Math.max(6, ...t.split(/\s+/).map((w) => [...w].filter((ch) => !/[ัิ-ฺ็-๎]/.test(ch)).length));
 }
 
 /** "Pico 755/532/1064 nm 1 ครั้ง" -> ["Pico 755/532/1064 nm", "1 ครั้ง"] so the quantity sits on its own line. */
