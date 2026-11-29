@@ -27,7 +27,7 @@ export default function Summary({ data, draws, session, demo, onNext, onDone }: 
       const files: File[] = [];
       for (const d of draws) {
         const p = prizeOf(d);
-        const blob = await cardPng({ name: d.prizeName, tier: d.tierAtDraw, template: p?.template, imageId: p?.cardImageId,
+        const blob = await cardPng({ name: d.prizeName, tier: d.tierAtDraw, template: p?.template, imageId: p?.cardImageId, cond: p?.conditionText,
           code: d.prizeCode, valid: validOf(d), branch: branch.name, customer: d.customerName, demo });
         files.push(new File([blob], `KVK-${d.prizeCode}.png`, { type: 'image/png' }));
       }
@@ -59,7 +59,7 @@ export default function Summary({ data, draws, session, demo, onNext, onDone }: 
                 const p = prizeOf(d);
                 return (
                   <div key={d.id} className="sum-item">
-                    <div className="cardbox sm"><PrizeCard name={d.prizeName} tier={d.tierAtDraw} template={p?.template} imageId={p?.cardImageId} demo={demo} /></div>
+                    <div className="cardbox sm"><PrizeCard name={d.prizeName} tier={d.tierAtDraw} template={p?.template} imageId={p?.cardImageId} cond={p?.conditionText} demo={demo} /></div>
                     <span className="code">{d.prizeCode}</span>
                   </div>
                 );
@@ -67,7 +67,7 @@ export default function Summary({ data, draws, session, demo, onNext, onDone }: 
             </div>
           </>
         ) : (
-          <div className="cardbox"><PrizeCard name={first.prizeName} tier={first.tierAtDraw} template={p0?.template} imageId={p0?.cardImageId} demo={demo} /></div>
+          <div className="cardbox"><PrizeCard name={first.prizeName} tier={first.tierAtDraw} template={p0?.template} imageId={p0?.cardImageId} cond={p0?.conditionText} demo={demo} /></div>
         )}
       </div>
       <div className="sum-body">

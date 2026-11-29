@@ -52,7 +52,7 @@ function defaultCampaign(now: number): Campaign {
     startAt: now,
     endAt: END_2569,
     minSpend: 15000,
-    maxDrawsPerBill: 20,
+    maxDrawsPerBill: 1,
     drawMode: 'stock',
     pacing: { enabled: true, phases: evenPhases(now, END_2569, 4), dailyCapGold: 3 },
     visibleStars: DEFAULT_STARS,
@@ -63,6 +63,7 @@ function defaultCampaign(now: number): Campaign {
     adminPinHash: '',
     staffPins: [],
     showOdds: true,
+    showRates: false,
     rounds: { b1: 1, b3: 1, siam: 1, bangna: 1 },
   };
 }
@@ -83,12 +84,17 @@ export class DexieStorage implements Storage {
     await this.db.transaction('rw', [this.db.campaign, this.db.branch, this.db.prize, this.db.stock, this.db.meta, this.db.audit_log], async () => {
       const existing = await this.db.campaign.get(CAMPAIGN_ID);
       if (existing) {
-        // one-time move to the new defaults (stars by amount, fuller tree), only while still a draft
-        if (existing.status === 'draft' && (existing.visibleStars === 36 || existing.maxDrawsPerBill === 1)) {
-          const next = { ...existing, visibleStars: existing.visibleStars === 36 ? DEFAULT_STARS : existing.visibleStars, maxDrawsPerBill: existing.maxDrawsPerBill === 1 ? 20 : existing.maxDrawsPerBill };
+        // one-time move to the current rules (runs once per device; later changes in the back office stay)
+        if (!(await this.db.meta.get('rules-v3'))) {
+          const next = { ...existing, maxDrawsPerBill: 1, showRates: false, visibleStars: existing.visibleStars === 36 ? DEFAULT_STARS : existing.visibleStars };
           await this.db.campaign.put(next);
-          await this.appendAudit('system', 'campaign.migrate', CAMPAIGN_ID, { visibleStars: existing.visibleStars, maxDrawsPerBill: existing.maxDrawsPerBill },
-            { visibleStars: next.visibleStars, maxDrawsPerBill: next.maxDrawsPerBill }, 'ค่าเริ่มต้นใหม่: สิทธิ์ตามยอดซื้อ และดาวบนต้นมากขึ้น');
+          for (const sp of seed.prizes as { id: string; condition?: string }[]) {
+            const p = await this.db.prize.get(sp.id);
+            if (sp.condition && p && /^ใช้กับบิลถัดไปที่มียอดซื้อ/.test(p.conditionText)) await this.db.prize.put({ ...p, conditionText: sp.condition });
+          }
+          await this.db.meta.put({ key: 'rules-v3', value: Date.now() });
+          await this.appendAudit('system', 'campaign.migrate', CAMPAIGN_ID, { maxDrawsPerBill: existing.maxDrawsPerBill, showRates: existing.showRates ?? true },
+            { maxDrawsPerBill: 1, showRates: false }, 'กติกาใหม่: 1 บิล 1 สิทธิ์ และซ่อนเปอร์เซ็นต์โอกาส');
         }
         return;
       }
@@ -107,6 +113,7 @@ export class DexieStorage implements Storage {
       await this.db.stock.bulkPut(stock);
       const device: DeviceConfig = { deviceId: uid(), mode: 'branch', branchId: 'b3', source: 'web', soundOn: true, lastBackupAt: null, setupDone: false };
       await this.db.meta.put({ key: 'device', value: device });
+      await this.db.meta.put({ key: 'rules-v3', value: now });
       await this.appendAudit('system', 'seed', 'all', null, { prizes: seed.prizes.length }, 'ข้อมูลตั้งต้น');
     });
   }
@@ -463,6 +470,17 @@ export class DexieStorage implements Storage {
       const st = await d.stock.toArray();
       await d.stock.bulkPut(st.map((s) => ({ ...s, remaining: s.initial })));
       await this.appendAudit(actor, 'reset.campaign', CAMPAIGN_ID, { rounds: c.rounds, status: c.status }, { rounds, status: 'draft' }, 'รีเซ็ตแคมเปญ');
+    });
+  }
+  async resetAll(actor: string) {
+    const d = this.db;
+    await d.transaction('rw', [d.campaign, d.stock, d.audit_log], async () => {
+      const c = (await d.campaign.get(CAMPAIGN_ID))!;
+      const rounds = Object.fromEntries(Object.entries(c.rounds).map(([k, v]) => [k, v + 1])) as Campaign['rounds'];
+      await d.campaign.put({ ...c, rounds });
+      const st = await d.stock.toArray();
+      await d.stock.bulkPut(st.map((s) => ({ ...s, remaining: s.initial })));
+      await this.appendAudit(actor, 'reset.all', CAMPAIGN_ID, { rounds: c.rounds }, { rounds }, 'ล้างประวัติการสอยทั้งหมด');
     });
   }
   async wipeDevice() {

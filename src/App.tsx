@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isCentral, NeedLogin, storage } from './data/store';
+import { centralProfile, isCentral, NeedLogin, storage } from './data/store';
 import type { Branch, BranchId, Campaign, DeviceConfig, Draw, Prize, Stock } from './data/types';
 import { hasWebGL, keepAwake, perfTier, persistStorage, reducedMotion } from './ui/device';
 import { setMuted, sfx, unlockAudio } from './ui/sound';
@@ -182,7 +182,12 @@ export default function App() {
 
       {screen.name === 'idle' && (
         <Idle data={data} view={view} setView={setView} remaining={remainingOf(view)}
-          onStart={() => (demo ? setScreen({ name: 'pick', session: demoSession(view) }) : setScreen({ name: 'staff' }))}
+          onStart={async () => {
+            if (demo) return setScreen({ name: 'pick', session: demoSession(view) });
+            // head office draws for the branch shown on the tree
+            if (centralProfile()?.role === 'hq' && view !== device.branchId) { await storage.setDevice({ branchId: view }); await refresh(); }
+            setScreen({ name: 'staff' });
+          }}
           onOdds={() => setOddsOpen(true)} onAdmin={() => setPinOpen('dash')}
           onToggleSound={async () => { await storage.setDevice({ soundOn: !device.soundOn }); await refresh(); }} />
       )}

@@ -1,6 +1,6 @@
 // Test harness: a real PostgreSQL (PGlite, in-process) loaded with the Supabase migration + seed,
 // plus a tiny stand-in for supabase-js `.rpc()` so SupabaseStorage can run against it.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 
@@ -21,8 +21,10 @@ export async function makeDb() {
     create or replace function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   `);
-  await db.exec(read('supabase/migrations/0001_kvk_central.sql'));
+  const migrations = readdirSync(new URL('supabase/migrations/', root)).filter((f) => f.endsWith('.sql')).sort();
+  await db.exec(read('supabase/migrations/' + migrations[0]));
   await db.exec(read('supabase/seed.sql'));
+  for (const f of migrations.slice(1)) await db.exec(read('supabase/migrations/' + f));
   await db.exec(`
     insert into kvk_profile values ('${USERS.b1}', 'branch', 'b1', 'สาขา 1');
     insert into kvk_profile values ('${USERS.b3}', 'branch', 'b3', 'สาขา 3');

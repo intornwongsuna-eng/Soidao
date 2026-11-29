@@ -63,6 +63,7 @@ export class SupabaseStorage implements Storage {
       if (code && BLOCK_CODES.has(code)) throw new DrawBlocked(code as BlockCode);
       if (code) throw new Error(MESSAGES[code] ?? code);
       if (isNetwork(m)) throw new OfflineError();
+      if (/Could not find the function/i.test(m)) throw new Error('ฐานข้อมูลกลางยังไม่ได้อัปเดต: รันไฟล์ SQL ใหม่ใน supabase/migrations (ดูคู่มือตั้งค่า)');
       throw new Error(m);
     }
     return res.data as T;
@@ -79,11 +80,11 @@ export class SupabaseStorage implements Storage {
     await this.local.init();
     this.profile = await this.rpc<Profile>('kvk_whoami');
     const dev = await this.local.getDevice();
-    // the account decides the branch; head office runs as a viewer (no real draws)
+    // a branch account decides the branch; head office (main admin) may draw for any branch
     if (this.profile.role === 'branch' && this.profile.branchId && (dev.branchId !== this.profile.branchId || dev.mode !== 'branch')) {
       await this.local.setDevice({ branchId: this.profile.branchId, mode: 'branch' });
-    } else if (this.profile.role === 'hq' && dev.mode !== 'demo') {
-      await this.local.setDevice({ mode: 'demo' });
+    } else if (this.profile.role === 'hq' && dev.mode !== 'branch') {
+      await this.local.setDevice({ mode: 'branch' }); // head office: main admin, draws for any branch
     }
   }
   getDevice() { return this.local.getDevice(); }
@@ -244,6 +245,7 @@ export class SupabaseStorage implements Storage {
   // ---------- resets ----------
   async resetBranch(branchId: BranchId) { await this.rpc('kvk_reset_branch', { p_pin: this.pin(), p_branch: branchId }); }
   async resetCampaign() { await this.rpc('kvk_reset_campaign', { p_pin: this.pin() }); }
+  async resetAll() { await this.rpc('kvk_reset_all', { p_pin: this.pin() }); }
   /** Signs this device out and clears it. The data stays on the server. */
   async wipeDevice() {
     await this.onSignOut?.();

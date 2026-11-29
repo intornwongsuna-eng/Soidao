@@ -95,7 +95,7 @@ export default function Cards({ data, refresh }: AdminProps) {
         <div className="card-grid">
           {data.prizes.map((p) => (
             <button key={p.id} className="card-pick" onClick={() => setSel(p)}>
-              <div className="card-thumb sm"><PrizeCard name={p.name} tier={p.tier} template={p.template} imageId={p.cardImageId} /></div>
+              <div className="card-thumb sm"><PrizeCard name={p.name} tier={p.tier} template={p.template} imageId={p.cardImageId} cond={p.conditionText} /></div>
               <span>{p.name}</span>
             </button>
           ))}
@@ -106,7 +106,7 @@ export default function Cards({ data, refresh }: AdminProps) {
           <div className="modal wide">
             <h3>ลายการ์ด · {draft.name}</h3>
             <div className="card-edit">
-              <div className="card-thumb lg"><PrizeCard name={draft.name} tier={draft.tier} template={draft.template} imageId={draft.cardImageId} /></div>
+              <div className="card-thumb lg"><PrizeCard name={draft.name} tier={draft.tier} template={draft.template} imageId={draft.cardImageId} cond={draft.conditionText} /></div>
               <div className="form-col">
                 <label className="btn-sm">อัปโหลดภาพหน้าการ์ด<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} /></label>
                 {draft.cardImageId && <button className="btn-sm" onClick={() => setDraft({ ...draft, cardImageId: null })}>ใช้การ์ดสำเร็จรูปแทนภาพ</button>}

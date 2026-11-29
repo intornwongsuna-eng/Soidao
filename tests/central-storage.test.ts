@@ -75,12 +75,19 @@ describe('SupabaseStorage (app <-> central database)', () => {
     expect((b.tables.card_asset[0] as { dataUrl: string }).dataUrl).toMatch(/^data:image\/webp;base64,/);
   });
 
-  it('a head-office account runs as viewer and cannot draw', async () => {
+  it('the head-office account (main admin) draws for any branch it picks', async () => {
     await as(db, USERS.hq);
     const hq = new SupabaseStorage(fakeClient(db), new DexieStorage());
     await hq.init();
-    expect((await hq.getDevice()).mode).toBe('demo');
-    await expect(hq.performDraw(req('H-1'))).rejects.toMatchObject({ code: 'demo' });
-    expect((await hq.listDraws({})).length).toBe(1);
+    expect((await hq.getDevice()).mode).toBe('branch');
+    await hq.setDevice({ branchId: 'b1' });
+    expect((await hq.getDevice()).branchId).toBe('b1');
+    const d = await hq.performDraw({ ...req('H-1'), branchId: 'b1' });
+    expect(d.branchId).toBe('b1');
+    expect(d.prizeCode).toMatch(/^S1-/);
+    expect((await hq.listDraws({})).map((x) => x.branchId).sort()).toEqual(['b1', 'b3']);
+    // a branch account still cannot
+    await as(db, USERS.b3);
+    await expect(s.performDraw({ ...req('H-2'), branchId: 'b1' })).rejects.toThrow('สาขาของตัวเอง');
   });
 });

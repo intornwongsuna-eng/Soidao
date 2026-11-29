@@ -20,7 +20,12 @@ describe('central database (SQL)', () => {
     db = await makeDb();
     await as(db, USERS.b3);
     await call(db, 'kvk_init_pins', { p_admin_hash: hashPin(PIN), p_staff: [{ id: 'st1', name: 'ทดสอบ', pinHash: hashPin('1357') }] });
-    await call(db, 'kvk_update_campaign', { p_pin: PIN, p_patch: { pacing: { enabled: false, phases: [], dailyCapGold: 0 } }, p_reason: '' });
+    const c0 = await call<Campaign>(db, 'kvk_get_campaign');
+    expect(c0.maxDrawsPerBill).toBe(1); // default: 1 bill = 1 draw
+    expect(c0.showRates).toBe(false);
+    expect((await call<{ rights: number }>(db, 'kvk_check_eligibility', { p_branch: 'b3', p_bill: 'ONE', p_amount: 47000 })).rights).toBe(1);
+    // the rest also covers the optional "1 draw per 15,000" mode
+    await call(db, 'kvk_update_campaign', { p_pin: PIN, p_patch: { pacing: { enabled: false, phases: [], dailyCapGold: 0 }, maxDrawsPerBill: 20 }, p_reason: '' });
   }, 60_000);
 
   it('seeds the same stock as the local app', async () => {
@@ -145,5 +150,21 @@ describe('central database (SQL)', () => {
     await call(db, 'kvk_reset_branch', { p_pin: PIN, p_branch: 'b3' });
     expect(await remaining('b3')).toBe(194);
     expect((await call<Campaign>(db, 'kvk_get_campaign')).rounds.b3).toBe(2);
+  });
+
+  it('reset all: any branch device with the manager PIN clears every branch, history kept as previous round', async () => {
+    await as(db, USERS.b3);
+    expect(await fails(call(db, 'kvk_reset_all', { p_pin: '000000' }))).toBe('bad_pin');
+    const before = await call<Campaign>(db, 'kvk_get_campaign');
+    await call(db, 'kvk_reset_all', { p_pin: PIN });
+    const c = await call<Campaign>(db, 'kvk_get_campaign');
+    expect(c.rounds.b1).toBe(before.rounds.b1 + 1);
+    expect(c.status).toBe(before.status);
+    expect(await remaining('b1')).toBe(149);
+    expect(await remaining('b3')).toBe(194);
+    await as(db, USERS.hq);
+    expect(await call<Draw[]>(db, 'kvk_list_draws', { p_filter: {} })).toEqual([]);
+    expect((await call<Draw[]>(db, 'kvk_list_draws', { p_filter: { allRounds: true } })).length).toBeGreaterThan(150);
+    expect((await call<{ ok: boolean }>(db, 'kvk_verify')).ok).toBe(true);
   });
 });

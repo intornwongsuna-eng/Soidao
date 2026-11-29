@@ -36,7 +36,7 @@ export default function OddsList({ data, branchId, filter = 'all' }: { data: App
                   <div className="nm">{names.get(r.prizeId)}
                     <small>{th.odds.left(r.remaining)}{partial ? ' · ' + th.odds.openNow(r.available) : ''}{why ? ' · ' + why : ''}{cond && !locked ? ' · ' + cond : ''}</small>
                   </div>
-                  <div className="pct">{fmtPct(r.p)}</div>
+                  {data.campaign.showRates && <div className="pct">{fmtPct(r.p)}</div>}
                 </div>
               );
             })}

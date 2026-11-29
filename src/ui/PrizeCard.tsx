@@ -20,7 +20,7 @@ export function useCardUrl(id: string | null | undefined) {
   return url;
 }
 
-export function PrizeCard({ name, tier, template, imageId, demo }: { name: string; tier: Tier; template?: CardTemplate; imageId?: string | null; demo?: boolean }) {
+export function PrizeCard({ name, tier, template, imageId, demo, cond }: { name: string; tier: Tier; template?: CardTemplate; imageId?: string | null; demo?: boolean; cond?: string }) {
   const img = useCardUrl(imageId);
   const st = TIER_STYLE[tier];
   const accent = template?.accent || st.accent;
@@ -34,6 +34,7 @@ export function PrizeCard({ name, tier, template, imageId, demo }: { name: strin
       </div>
       <div className="pc-name" style={{ ['--lw' as string]: longestWord(title) }}>{title}</div>
       {sub && <div className="pc-sub">{sub}</div>}
+      {cond && <div className="pc-cond">({cond})</div>}
       <div className="pc-foot">★ KVK สอยดาวคริสต์มาส</div>
       {demo && <span className="demo-stamp">{th.reveal.demo}</span>}
     </div>
@@ -67,7 +68,7 @@ export function splitName(n: string): [string, string] {
 
 // ---------- PNG export ----------
 export async function cardPng(opts: {
-  name: string; tier: Tier; template?: CardTemplate; imageId?: string | null; code: string; valid: string; branch: string; customer: string; demo?: boolean;
+  name: string; tier: Tier; template?: CardTemplate; imageId?: string | null; cond?: string; code: string; valid: string; branch: string; customer: string; demo?: boolean;
 }): Promise<Blob> {
   await document.fonts?.ready;
   const W = 1080, H = 1920, c = document.createElement('canvas');
@@ -101,7 +102,9 @@ export async function cardPng(opts: {
     x.fillStyle = st.ink; x.font = font(700, 72);
     const lines = wrap(x, t1, cw - 80);
     lines.forEach((l, i) => x.fillText(l, W / 2, cy + 600 + i * 90));
-    if (t2) { x.font = font(500, 52); x.fillText(t2, W / 2, cy + 620 + lines.length * 90); }
+    let ny = cy + 600 + lines.length * 90;
+    if (t2) { x.font = font(500, 52); x.fillText(t2, W / 2, ny + 20); ny += 80; }
+    if (opts.cond) { x.font = font(500, 38); wrap(x, `(${opts.cond})`, cw - 100).forEach((l, i) => x.fillText(l, W / 2, ny + 20 + i * 52)); }
     x.font = font(500, 36); x.globalAlpha = 0.75; x.fillText('★ KVK สอยดาวคริสต์มาส', W / 2, cy + ch - 60); x.globalAlpha = 1;
   }
   const iy = cy + ch + 60;

@@ -187,7 +187,7 @@ export default function Prizes({ data, refresh }: AdminProps) {
             <h3>{isNew ? 'เพิ่มรางวัล' : 'แก้ไขรางวัล'} <span className="muted">{edit.id}</span></h3>
             <div className="pe-body">
               <div className="pe-preview">
-                <div className="card-thumb lg"><PrizeCard name={edit.name || 'ชื่อรางวัล'} tier={edit.tier} template={edit.template} imageId={edit.cardImageId} /></div>
+                <div className="card-thumb lg"><PrizeCard name={edit.name || 'ชื่อรางวัล'} tier={edit.tier} template={edit.template} imageId={edit.cardImageId} cond={edit.conditionText} /></div>
                 <small className="muted">ตัวอย่างการ์ด · เปลี่ยนลายได้ที่แท็บ "ลายการ์ด"</small>
               </div>
               <div className="pe-form">
@@ -198,7 +198,7 @@ export default function Prizes({ data, refresh }: AdminProps) {
                   <label>มูลค่าต่อหน่วย (บาท)<input className="input" inputMode="numeric" value={edit.valueTHB} onChange={(e) => setEdit({ ...edit, valueTHB: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>
                   <label>ใช้ได้ถึง<input className="input" type="date" value={edit.validUntil} onChange={(e) => setEdit({ ...edit, validUntil: e.target.value })} /></label>
                   <label>ลำดับในรายการ<input className="input" inputMode="numeric" value={edit.order} onChange={(e) => setEdit({ ...edit, order: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>
-                  <label className="span2">เงื่อนไขการใช้ (แสดงบนหน้าสรุปและรายการรางวัล)<input className="input" value={edit.conditionText} placeholder="เช่น ใช้กับบิลถัดไปที่มียอด 10,000 บาทขึ้นไป" onChange={(e) => setEdit({ ...edit, conditionText: e.target.value })} /></label>
+                  <label className="span2">เงื่อนไขการใช้ (แสดงบนการ์ดรางวัล หน้าสรุป และรายการรางวัล)<input className="input" value={edit.conditionText} placeholder="เช่น ใช้กับบิลถัดไปที่มียอด 10,000 บาทขึ้นไป" onChange={(e) => setEdit({ ...edit, conditionText: e.target.value })} /></label>
                   {campaign.drawMode === 'weight' && <label>น้ำหนัก (ยิ่งมากยิ่งออกง่าย)<input className="input" inputMode="decimal" value={edit.weight} onChange={(e) => setEdit({ ...edit, weight: Number(e.target.value) || 0 })} /></label>}
                   {campaign.drawMode === 'percent' && <label>โอกาสออก (%)<input className="input" inputMode="decimal" value={edit.percent} onChange={(e) => setEdit({ ...edit, percent: Number(e.target.value) || 0 })} /></label>}
                   <label className="check span2"><input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} /> เปิดใช้รางวัลนี้ (ปิดแล้วจะไม่ถูกสุ่ม แต่ประวัติยังอยู่)</label>

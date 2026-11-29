@@ -61,7 +61,7 @@ export default function Records({ data, onBack }: { data: AppData; onBack: () =>
   const savePng = async (d: Draw) => {
     const p = data.prizes.find((x) => x.id === d.prizeId);
     const b = data.branches.find((x) => x.id === d.branchId)!;
-    const blob = await cardPng({ name: d.prizeName, tier: d.tierAtDraw, template: p?.template, imageId: p?.cardImageId, code: d.prizeCode,
+    const blob = await cardPng({ name: d.prizeName, tier: d.tierAtDraw, template: p?.template, imageId: p?.cardImageId, cond: p?.conditionText, code: d.prizeCode,
       valid: p?.validUntil ? fmtDate(p.validUntil) : '—', branch: b.name, customer: d.customerName });
     downloadBlob(blob, `KVK-${d.prizeCode}.png`);
   };

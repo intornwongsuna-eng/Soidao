@@ -13,7 +13,10 @@ const sum = async () => (await s.listStock('b3')).reduce((a, x) => a + x.remaini
 describe('storage', () => {
   beforeAll(async () => {
     await s.init();
-    await s.updateCampaign({ pacing: { enabled: false, phases: [], dailyCapGold: 0 } }, 'test');
+    expect((await s.getCampaign()).maxDrawsPerBill).toBe(1); // default: 1 bill = 1 draw
+    expect((await s.checkEligibility('b3', 'ONE', 47000)).rights).toBe(1);
+    // the rest also covers the optional "1 draw per 15,000" mode (max draws per bill > 1)
+    await s.updateCampaign({ pacing: { enabled: false, phases: [], dailyCapGold: 0 }, maxDrawsPerBill: 20 }, 'test');
   });
 
   it('seeds 194 stars for branch 3', async () => {
@@ -118,5 +121,14 @@ describe('storage', () => {
     for (let i = 0; i < left; i++) await s.performDraw(req('ALL-' + i));
     expect((await s.listStock('b3')).every((x) => x.remaining === 0)).toBe(true);
     expect((await s.checkEligibility('b3', 'ALL-X', 18500)).code).toBe('no_stock');
+  });
+
+  it('reset all refills every branch and hides old results, keeping the chain valid', async () => {
+    await s.resetAll('test');
+    expect(await sum()).toBe(194);
+    expect(await s.listDraws()).toEqual([]);
+    expect((await s.listDraws({ allRounds: true })).length).toBeGreaterThan(0);
+    expect((await s.checkEligibility('b3', 'ALL-0', 18500)).ok).toBe(true);
+    expect((await s.verifyChains()).ok).toBe(true);
   });
 });

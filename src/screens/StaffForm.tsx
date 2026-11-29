@@ -135,8 +135,10 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
           </div>
         ) : el && amountOk ? (
           <div><b>{el.rights - el.used < el.rights ? th.staff.rightsLeft(el.rights - el.used, el.rights) : th.staff.rights(el.rights)}</b>
-            <small>{th.staff.calc(fmtNum(amount), fmtNum(campaign.minSpend), rb.raw)}</small>
-            {rb.capped ? <small>{th.staff.capped(campaign.maxDrawsPerBill)}</small> : rb.toNext > 0 && <small>{th.staff.toNext(fmtNum(rb.toNext))}</small>}
+            {campaign.maxDrawsPerBill > 1 && <>
+              <small>{th.staff.calc(fmtNum(amount), fmtNum(campaign.minSpend), rb.raw)}</small>
+              {rb.capped ? <small>{th.staff.capped(campaign.maxDrawsPerBill)}</small> : rb.toNext > 0 && <small>{th.staff.toNext(fmtNum(rb.toNext))}</small>}
+            </>}
             {billOk && el.used === 0 && <small>{th.staff.billNew}</small>}</div>
         ) : <div><small>{th.staff.rule(campaign.maxDrawsPerBill)}</small></div>}
       </div>

@@ -118,7 +118,7 @@ export default function Reveal({ data, draws, from, demo, reduced, onDone }: {
                 onClick={(e) => { e.stopPropagation(); if (!open[i]) flip(i); }}>
                 <div className={'card3d' + (open[i] ? ' flipped' : '')}>
                   <div className="face back"><CardBack /><i className="hint-ring" /></div>
-                  <div className="face front"><PrizeCard name={d.prizeName} tier={d.tierAtDraw} template={prize?.template} imageId={prize?.cardImageId} demo={demo} /></div>
+                  <div className="face front"><PrizeCard name={d.prizeName} tier={d.tierAtDraw} template={prize?.template} imageId={prize?.cardImageId} cond={prize?.conditionText} demo={demo} /></div>
                 </div>
               </div>
             );

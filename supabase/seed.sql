@@ -130,22 +130,22 @@ insert into kvk_stock values ('p25', 'b1', 5, 5) on conflict do nothing;
 insert into kvk_stock values ('p25', 'b3', 5, 5) on conflict do nothing;
 insert into kvk_stock values ('p25', 'siam', 5, 5) on conflict do nothing;
 insert into kvk_stock values ('p25', 'bangna', 5, 5) on conflict do nothing;
-insert into kvk_prize values ('p26', '{"id":"p26","name":"ส่วนลดบิลถัดไป 1,000.-","tier":"green","valueTHB":0,"conditionText":"ใช้กับบิลถัดไปที่มียอดซื้อ 10,000 บาทขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":26}'::jsonb) on conflict do nothing;
+insert into kvk_prize values ('p26', '{"id":"p26","name":"ส่วนลดบิลถัดไป 1,000.-","tier":"green","valueTHB":0,"conditionText":"เมื่อมียอดซื้อ 10,000.- ขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":26}'::jsonb) on conflict do nothing;
 insert into kvk_stock values ('p26', 'b1', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p26', 'b3', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p26', 'siam', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p26', 'bangna', 2, 2) on conflict do nothing;
-insert into kvk_prize values ('p27', '{"id":"p27","name":"ส่วนลดบิลถัดไป 2,000.-","tier":"green","valueTHB":0,"conditionText":"ใช้กับบิลถัดไปที่มียอดซื้อ 15,000 บาทขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":27}'::jsonb) on conflict do nothing;
+insert into kvk_prize values ('p27', '{"id":"p27","name":"ส่วนลดบิลถัดไป 2,000.-","tier":"green","valueTHB":0,"conditionText":"เมื่อมียอดซื้อ 15,000.- ขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":27}'::jsonb) on conflict do nothing;
 insert into kvk_stock values ('p27', 'b1', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p27', 'b3', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p27', 'siam', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p27', 'bangna', 2, 2) on conflict do nothing;
-insert into kvk_prize values ('p28', '{"id":"p28","name":"ส่วนลดบิลถัดไป 3,000.-","tier":"green","valueTHB":0,"conditionText":"ใช้กับบิลถัดไปที่มียอดซื้อ 20,000 บาทขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":28}'::jsonb) on conflict do nothing;
+insert into kvk_prize values ('p28', '{"id":"p28","name":"ส่วนลดบิลถัดไป 3,000.-","tier":"green","valueTHB":0,"conditionText":"เมื่อมียอดซื้อ 20,000.- ขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":28}'::jsonb) on conflict do nothing;
 insert into kvk_stock values ('p28', 'b1', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p28', 'b3', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p28', 'siam', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p28', 'bangna', 2, 2) on conflict do nothing;
-insert into kvk_prize values ('p29', '{"id":"p29","name":"ส่วนลดบิลถัดไป 5,000.-","tier":"green","valueTHB":0,"conditionText":"ใช้กับบิลถัดไปที่มียอดซื้อ 35,000 บาทขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":29}'::jsonb) on conflict do nothing;
+insert into kvk_prize values ('p29', '{"id":"p29","name":"ส่วนลดบิลถัดไป 5,000.-","tier":"green","valueTHB":0,"conditionText":"เมื่อมียอดซื้อ 35,000.- ขึ้นไป","validUntil":"2027-01-31","weight":1,"percent":0,"cardImageId":null,"active":true,"order":29}'::jsonb) on conflict do nothing;
 insert into kvk_stock values ('p29', 'b1', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p29', 'b3', 2, 2) on conflict do nothing;
 insert into kvk_stock values ('p29', 'siam', 2, 2) on conflict do nothing;
@@ -154,12 +154,12 @@ insert into kvk_stock values ('p29', 'bangna', 2, 2) on conflict do nothing;
 insert into kvk_campaign
 select 'xmas-2569', jsonb_build_object(
   'id', 'xmas-2569', 'name', 'KVK สอยดาวคริสต์มาส 2569',
-  'startAt', t.now, 'endAt', 1798736399000::bigint, 'minSpend', 15000, 'maxDrawsPerBill', 20, 'drawMode', 'stock',
+  'startAt', t.now, 'endAt', 1798736399000::bigint, 'minSpend', 15000, 'maxDrawsPerBill', 1, 'drawMode', 'stock',
   'pacing', jsonb_build_object('enabled', true, 'dailyCapGold', 3, 'phases', (
     select jsonb_agg(jsonb_build_object('startAt', round(t.now + (1798736399000 - t.now) * i / 4.0)::bigint, 'share', (i + 1) / 4.0) order by i)
       from generate_series(0, 3) i)),
   'visibleStars', 60, 'permitNo', '', 'adApprovalNo', '', 'termsText', '', 'status', 'draft',
-  'adminPinHash', '', 'staffPins', '[]'::jsonb, 'showOdds', true,
+  'adminPinHash', '', 'staffPins', '[]'::jsonb, 'showOdds', true, 'showRates', false,
   'rounds', '{"b1":1,"b3":1,"siam":1,"bangna":1}'::jsonb)
 from (select kvk__now() as now) t
 on conflict do nothing;

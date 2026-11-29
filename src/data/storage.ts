@@ -95,6 +95,8 @@ export interface Storage {
   importPrizeConfig(f: PrizeConfigFile, actor: string): Promise<void>;
   resetBranch(branchId: BranchId, actor: string): Promise<void>;
   resetCampaign(actor: string): Promise<void>;
+  /** Every branch to a new round with full stock (history kept as previous round). Status unchanged. */
+  resetAll(actor: string): Promise<void>;
   wipeDevice(): Promise<void>;
   lastDrawAt(): Promise<number>;
 }

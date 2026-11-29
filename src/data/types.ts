@@ -26,6 +26,8 @@ export interface Campaign {
   adminPinHash: string;
   staffPins: StaffPin[];
   showOdds: boolean;
+  /** Show each prize's % chance to customers (off: list of prizes and counts only). */
+  showRates?: boolean;
   rounds: Record<BranchId, number>;
 }
 

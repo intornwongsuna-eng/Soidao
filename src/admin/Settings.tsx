@@ -85,7 +85,7 @@ export default function Settings({ data, refresh }: AdminProps) {
           <label>เริ่ม<input className="input" type="datetime-local" value={toLocalInput(c.startAt)} onChange={(e) => setC({ ...c, startAt: fromLocalInput(e.target.value) })} /></label>
           <label>สิ้นสุด<input className="input" type="datetime-local" value={toLocalInput(c.endAt)} onChange={(e) => setC({ ...c, endAt: fromLocalInput(e.target.value) })} /></label>
           <label>ยอดขั้นต่ำต่อสิทธิ์ (บาท)<input className="input" inputMode="numeric" value={c.minSpend} onChange={(e) => setC({ ...c, minSpend: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>
-          <label>เพดานสิทธิ์ต่อบิล (ได้ 1 สิทธิ์ทุกยอดขั้นต่ำ)<input className="input" inputMode="numeric" value={c.maxDrawsPerBill} onChange={(e) => setC({ ...c, maxDrawsPerBill: Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1) })} /></label>
+          <label>สิทธิ์สูงสุดต่อบิล (1 = บิลละ 1 สิทธิ์ ไม่คิดตามยอด)<input className="input" inputMode="numeric" value={c.maxDrawsPerBill} onChange={(e) => setC({ ...c, maxDrawsPerBill: Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1) })} /></label>
           <label>วิธีสุ่ม {!draft && <small className="muted">(เปลี่ยนไม่ได้ระหว่างใช้งานจริง)</small>}
             <select className="input" disabled={!draft} value={c.drawMode} onChange={(e) => setC({ ...c, drawMode: e.target.value as DrawMode })}>
               <option value="stock">ตามจำนวนรางวัลที่เหลือ (แนะนำ)</option><option value="weight">กำหนดน้ำหนักเอง</option><option value="percent">กำหนดเปอร์เซ็นต์ตายตัว</option>
@@ -94,7 +94,8 @@ export default function Settings({ data, refresh }: AdminProps) {
           <label>เลขที่อนุญาตชิงโชค<input className="input" value={c.permitNo} onChange={(e) => setC({ ...c, permitNo: e.target.value })} /></label>
           <label>เลขที่อนุมัติโฆษณา<input className="input" value={c.adApprovalNo} onChange={(e) => setC({ ...c, adApprovalNo: e.target.value })} /></label>
           <label className="span2">ข้อความเงื่อนไขกิจกรรม (แสดงในรายการรางวัล)<textarea className="input" rows={3} value={c.termsText} onChange={(e) => setC({ ...c, termsText: e.target.value })} /></label>
-          <label className="check span2"><input type="checkbox" checked={c.showOdds} onChange={(e) => setC({ ...c, showOdds: e.target.checked })} /> แสดงปุ่ม "รายการรางวัลและโอกาส" ให้ลูกค้า (แนะนำให้เปิด)</label>
+          <label className="check span2"><input type="checkbox" checked={c.showOdds} onChange={(e) => setC({ ...c, showOdds: e.target.checked })} /> แสดงปุ่ม "รายการรางวัล" ให้ลูกค้า (แนะนำให้เปิด)</label>
+          <label className="check span2"><input type="checkbox" checked={!!c.showRates} onChange={(e) => setC({ ...c, showRates: e.target.checked })} /> แสดงเปอร์เซ็นต์โอกาสได้รางวัลให้ลูกค้าเห็น</label>
         </div>
       </Card>
 

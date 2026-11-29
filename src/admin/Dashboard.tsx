@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { Card, PageHead } from './Admin';
-import { storage } from '../data/store';
+import { storage, isCentral } from '../data/store';
 import type { ChainReport } from '../data/storage';
 import type { Draw, Tier } from '../data/types';
 import { evenPhases, localDayKey } from '../data/rules';
@@ -52,11 +52,11 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
     if (!confirm(msg)) return;
     setBusy(true);
     try {
-      if (practiceDraws > 0) {
+      // central database: this device may not see other branches' practice results, so always clear all
+      if (practiceDraws > 0 || isCentral()) {
         downloadJson(await storage.exportBackup(), `soi-dao-before-live-${device.deviceId}-${stamp()}.json`);
         await storage.setDevice({ lastBackupAt: Date.now() });
-        const used = new Set(draws.map((d) => d.branchId));
-        for (const b of used) await storage.resetBranch(b, 'manager');
+        await storage.resetAll('manager');
       }
       const start = Math.max(Date.now(), campaign.startAt);
       await storage.updateCampaign({
@@ -78,7 +78,7 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
             <h3>🧪 {th.admin.golive.title}</h3>
             <p>{th.admin.golive.body}</p>
             {practiceDraws > 0 && <p className="muted small">{th.admin.golive.practiceCount(practiceDraws)}</p>}
-            <p className="muted small">{th.admin.golive.perDevice}</p>
+            <p className="muted small">{isCentral() ? th.admin.golive.central : th.admin.golive.perDevice}</p>
           </div>
           <button className="btn btn-red golive-btn" disabled={busy} onClick={goLive}>{busy ? th.common.loading : th.admin.golive.button}</button>
         </section>

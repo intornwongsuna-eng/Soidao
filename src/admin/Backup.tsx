@@ -12,7 +12,7 @@ import { hashPin } from '../lib/pin';
 import { localDayKey } from '../data/rules';
 import { th } from '../i18n/th';
 
-type Level = 1 | 2 | 3;
+type Level = 0 | 1 | 2 | 3; // 0 = clear every branch's history
 
 /** A6: backup / restore JSON, prize-config file for other branches, and the 3 reset levels. */
 export default function Backup({ data, refresh }: AdminProps) {
@@ -63,6 +63,7 @@ export default function Backup({ data, refresh }: AdminProps) {
     rememberManagerPin(pin);
     try {
       await backup(`auto-before-reset${reset}`); // always back up first
+      if (reset === 0) await storage.resetAll('manager');
       if (reset === 1) await storage.resetBranch(branch, 'manager');
       if (reset === 2) await storage.resetCampaign('manager');
       if (reset === 3) { await storage.wipeDevice(); location.reload(); return; }
@@ -114,6 +115,11 @@ export default function Backup({ data, refresh }: AdminProps) {
 
       <Card title="ล้างข้อมูล">
         <div className="reset-list">
+          <div className="reset-item reset-all">
+            <b>🗑 ล้างประวัติการสอยทั้งหมด (ทุกสาขา)</b>
+            <p className="muted small">ประวัติการสอยของทุกสาขาจะหายจากหน้าประวัติ และจำนวนรางวัลทุกสาขากลับเป็นค่าเต็ม ใช้ได้ทุกเวลา ระบบดาวน์โหลดไฟล์สำรองให้ก่อนเสมอ (ผลเดิมไม่ถูกลบทิ้ง แต่ย้ายไปเป็น "รอบก่อน" ดูย้อนหลังได้ที่หน้าประวัติ → ตัวกรองเพิ่มเติม → รวมผลรอบก่อน){central ? ' · มีผลกับทุกเครื่องทุกสาขาทันที' : ''}</p>
+            <button className="btn-sm danger" onClick={() => setReset(0)}>ล้างประวัติทั้งหมด</button>
+          </div>
           <div className="reset-item">
             <b>1. ล้างผลการสอยของสาขา</b><p className="muted small">คืนจำนวนรางวัลของสาขาที่เลือกกลับเป็นค่าเต็ม ผลเดิมไม่ถูกลบ แต่ย้ายไปเก็บเป็น "รอบก่อน" (ปกติใช้ปุ่ม "เริ่มใช้งานจริง" ในหน้าภาพรวมแทนได้)</p>
             <div className="row-gap">
@@ -133,10 +139,10 @@ export default function Backup({ data, refresh }: AdminProps) {
         </div>
       </Card>
 
-      {reset && (
+      {reset !== null && (
         <div className="modal-back">
           <div className="modal">
-            <h3>{reset === 1 ? `ล้างผลการสอยของ ${data.branches.find((b) => b.id === branch)?.name}` : reset === 2 ? 'เริ่มกิจกรรมใหม่ทั้งหมด' : 'ล้างเครื่อง'}</h3>
+            <h3>{reset === 0 ? 'ล้างประวัติการสอยทั้งหมด (ทุกสาขา)' : reset === 1 ? `ล้างผลการสอยของ ${data.branches.find((b) => b.id === branch)?.name}` : reset === 2 ? 'เริ่มกิจกรรมใหม่ทั้งหมด' : 'ล้างเครื่อง'}</h3>
             <p className="muted small">ระบบจะดาวน์โหลดไฟล์สำรองอัตโนมัติก่อนรีเซ็ต</p>
             <label>พิมพ์คำว่า "{th.admin.resetWord}"<input className="input" value={word} onChange={(e) => setWord(e.target.value)} /></label>
             <label>PIN ผู้จัดการอีกครั้ง<input className="input" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>

@@ -31,12 +31,12 @@ lines.push(`
 insert into kvk_campaign
 select 'xmas-2569', jsonb_build_object(
   'id', 'xmas-2569', 'name', 'KVK สอยดาวคริสต์มาส 2569',
-  'startAt', t.now, 'endAt', ${END}::bigint, 'minSpend', 15000, 'maxDrawsPerBill', 20, 'drawMode', 'stock',
+  'startAt', t.now, 'endAt', ${END}::bigint, 'minSpend', 15000, 'maxDrawsPerBill', 1, 'drawMode', 'stock',
   'pacing', jsonb_build_object('enabled', true, 'dailyCapGold', 3, 'phases', (
     select jsonb_agg(jsonb_build_object('startAt', round(t.now + (${END} - t.now) * i / 4.0)::bigint, 'share', (i + 1) / 4.0) order by i)
       from generate_series(0, 3) i)),
   'visibleStars', 60, 'permitNo', '', 'adApprovalNo', '', 'termsText', '', 'status', 'draft',
-  'adminPinHash', '', 'staffPins', '[]'::jsonb, 'showOdds', true,
+  'adminPinHash', '', 'staffPins', '[]'::jsonb, 'showOdds', true, 'showRates', false,
   'rounds', '{"b1":1,"b3":1,"siam":1,"bangna":1}'::jsonb)
 from (select kvk__now() as now) t
 on conflict do nothing;`);

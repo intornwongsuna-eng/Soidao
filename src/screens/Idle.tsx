@@ -84,7 +84,7 @@ export default function Idle(p: {
       </div>
       <div className="bottom">
         <button className="btn btn-white" disabled={disabled} onClick={p.onStart}>{label}</button>
-        {campaign.showOdds && <button className="btn btn-ghost" onClick={p.onOdds}>{th.idle.odds}</button>}
+        {campaign.showOdds && <button className="btn btn-ghost" onClick={p.onOdds}>{campaign.showRates ? th.idle.odds : th.idle.prizes}</button>}
       </div>
       {campaign.showOdds && <aside className="side-odds"><OddsList data={p.data} branchId={p.view} /></aside>}
     </div>
