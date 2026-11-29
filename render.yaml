@@ -33,6 +33,9 @@ services:
         name: X-Robots-Tag
         value: noindex, nofollow
       # the app shell and service worker must always be re-checked so devices pick up a new version
+      - path: /
+        name: Cache-Control
+        value: no-cache
       - path: /index.html
         name: Cache-Control
         value: no-cache
@@ -42,6 +45,10 @@ services:
       - path: /manifest.webmanifest
         name: Cache-Control
         value: no-cache
+      # Render serves .webmanifest as binary; with nosniff some browsers would ignore it
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
       # hashed build files never change
       - path: /assets/*
         name: Cache-Control
