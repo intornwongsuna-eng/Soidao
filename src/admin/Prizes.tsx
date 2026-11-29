@@ -99,9 +99,9 @@ export default function Prizes({ data, refresh }: AdminProps) {
         await storage.savePrize({
           ...(cur ?? { cardImageId: null, order: prizes.length + n + 1 }), id: o.id, name: o.name, tier, valueTHB: Number(o.valueTHB) || 0,
           conditionText: o.conditionText, validUntil: o.validUntil, weight: Number(o.weight) || 0, percent: Number(o.percent) || 0, active: o.active !== '0',
-        } as Prize, 'manager', reason || 'นำเข้า CSV');
+        } as Prize, 'manager', reason || 'นำเข้าไฟล์ Excel');
         for (const b of BR) if (o[b] !== '' && Number(o[b]) !== (stock.find((s) => s.prizeId === o.id && s.branchId === b)?.initial ?? 0)) {
-          await storage.setStockInitial(o.id, b, Number(o[b]), 'manager', reason || 'นำเข้า CSV');
+          await storage.setStockInitial(o.id, b, Number(o[b]), 'manager', reason || 'นำเข้าไฟล์ Excel');
         }
         n++;
       }
@@ -116,13 +116,13 @@ export default function Prizes({ data, refresh }: AdminProps) {
     <div className="adm-grid">
       <Card title={`รางวัล ${prizes.length} รายการ`} right={
         <div className="row-gap">
-          <button className="btn-sm" onClick={() => downloadBlob(prizesCsv(prizes, stock), `prizes-${stamp()}.csv`)}>ส่งออก CSV</button>
-          <button className="btn-sm" onClick={() => fileRef.current?.click()}>นำเข้า CSV</button>
+          <button className="btn-sm" onClick={() => downloadBlob(prizesCsv(prizes, stock), `prizes-${stamp()}.csv`)}>⤓ ส่งออกเป็นไฟล์ Excel</button>
+          <button className="btn-sm" onClick={() => fileRef.current?.click()}>นำเข้าจากไฟล์ Excel (.csv)</button>
           <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ''; }} />
           <button className="btn-sm primary" onClick={add}>+ เพิ่มรางวัล</button>
         </div>}>
-        <p className="muted small">โหมดสุ่ม: {campaign.drawMode === 'stock' ? 'A ตามสต็อก' : campaign.drawMode === 'weight' ? 'B น้ำหนัก' : `C เปอร์เซ็นต์ (รวม ${percentSum}%)`} · มูลค่ารวมตามราคาที่กรอก {fmtNum(value)} บาท
-          {campaign.status !== 'draft' && ' · แคมเปญเปิดแล้ว ทุกการแก้ต้องใส่เหตุผล'}</p>
+        <p className="muted small">วิธีสุ่ม: {campaign.drawMode === 'stock' ? 'ตามจำนวนรางวัลที่เหลือ' : campaign.drawMode === 'weight' ? 'กำหนดน้ำหนักเอง' : `กำหนดเปอร์เซ็นต์ (รวม ${percentSum}%)`} · มูลค่ารางวัลรวม {fmtNum(value)} บาท
+          {campaign.status !== 'draft' && ' · ใช้งานจริงอยู่ ทุกการแก้ต้องใส่เหตุผล'}</p>
         <div className="filters">
           <input className="input sm" placeholder="ค้นหาชื่อรางวัล" value={q} onChange={(e) => setQ(e.target.value)} />
           {(['all', 'gold', 'silver', 'green', 'off'] as const).map((k) => (
@@ -171,8 +171,8 @@ export default function Prizes({ data, refresh }: AdminProps) {
                   <label>ใช้ได้ถึง<input className="input" type="date" value={edit.validUntil} onChange={(e) => setEdit({ ...edit, validUntil: e.target.value })} /></label>
                   <label>ลำดับในรายการ<input className="input" inputMode="numeric" value={edit.order} onChange={(e) => setEdit({ ...edit, order: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>
                   <label className="span2">เงื่อนไขการใช้ (แสดงบนหน้าสรุปและรายการรางวัล)<input className="input" value={edit.conditionText} placeholder="เช่น ใช้กับบิลถัดไปที่มียอด 10,000 บาทขึ้นไป" onChange={(e) => setEdit({ ...edit, conditionText: e.target.value })} /></label>
-                  {campaign.drawMode === 'weight' && <label>น้ำหนัก (โหมด B)<input className="input" inputMode="decimal" value={edit.weight} onChange={(e) => setEdit({ ...edit, weight: Number(e.target.value) || 0 })} /></label>}
-                  {campaign.drawMode === 'percent' && <label>เปอร์เซ็นต์ (โหมด C)<input className="input" inputMode="decimal" value={edit.percent} onChange={(e) => setEdit({ ...edit, percent: Number(e.target.value) || 0 })} /></label>}
+                  {campaign.drawMode === 'weight' && <label>น้ำหนัก (ยิ่งมากยิ่งออกง่าย)<input className="input" inputMode="decimal" value={edit.weight} onChange={(e) => setEdit({ ...edit, weight: Number(e.target.value) || 0 })} /></label>}
+                  {campaign.drawMode === 'percent' && <label>โอกาสออก (%)<input className="input" inputMode="decimal" value={edit.percent} onChange={(e) => setEdit({ ...edit, percent: Number(e.target.value) || 0 })} /></label>}
                   <label className="check span2"><input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} /> เปิดใช้รางวัลนี้ (ปิดแล้วจะไม่ถูกสุ่ม แต่ประวัติยังอยู่)</label>
                 </div>
                 <h4>จำนวนรางวัลต่อสาขา</h4>
@@ -194,7 +194,7 @@ export default function Prizes({ data, refresh }: AdminProps) {
                   })}
                 </div>
                 {problems.length > 0 && <ul className="pe-problems">{problems.map((p) => <li key={p}>⚠ {p}</li>)}</ul>}
-                {campaign.status !== 'draft' && <p className="muted small">แคมเปญเปิดใช้งานแล้ว ระบบจะถามเหตุผลก่อนบันทึก และเก็บค่าก่อน-หลังไว้ใน audit log</p>}
+                {campaign.status !== 'draft' && <p className="muted small">ใช้งานจริงอยู่ ระบบจะถามเหตุผลก่อนบันทึก และเก็บค่าก่อน-หลังไว้ในประวัติการแก้ไข</p>}
               </div>
             </div>
             <div className="row-end">

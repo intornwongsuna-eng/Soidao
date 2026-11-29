@@ -10,6 +10,7 @@ import Logs from './Logs';
 import Backup from './Backup';
 
 export type Tab = 'dash' | 'prizes' | 'cards' | 'settings' | 'logs' | 'backup';
+const TAB_ICON: Record<Tab, string> = { dash: '📊', prizes: '🎁', cards: '🖼️', settings: '⚙️', logs: '📋', backup: '💾' };
 export interface AdminProps { data: AppData; refresh: () => Promise<AppData>; go: (t: Tab) => void }
 
 export default function Admin({ data, refresh, onExit, initialTab = 'dash' }: { data: AppData; refresh: () => Promise<AppData>; onExit: () => void; initialTab?: Tab }) {
@@ -21,13 +22,13 @@ export default function Admin({ data, refresh, onExit, initialTab = 'dash' }: { 
       <header className="adm-head">
         <div><b>{th.admin.title}</b> <span className={'pill st-' + st}>{th.admin.campaignStatus[st]}</span> <small className="ver">v{__APP_VERSION__}</small></div>
         <div className="row-gap">
-          <button className="btn-sm" onClick={async () => { const r = await checkForUpdate(); if (r !== 'updating') alert(r === 'latest' ? th.admin.upToDate(__APP_VERSION__) : th.admin.updateOffline); }}>{th.admin.checkUpdate}</button>
-          <button className="btn-sm" onClick={onExit}>{th.admin.exit}</button>
+          <button className="btn-sm head-btn" onClick={async () => { const r = await checkForUpdate(); if (r !== 'updating') alert(r === 'latest' ? th.admin.upToDate(__APP_VERSION__) : th.admin.updateOffline); }}>{th.admin.checkUpdate}</button>
+          <button className="btn-sm head-btn exit" onClick={onExit}>← {th.admin.exit}</button>
         </div>
       </header>
       <nav className="adm-tabs">
-        {(Object.keys(th.admin.tabs) as Tab[]).map((k, i) => (
-          <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>A{i + 1} {th.admin.tabs[k]}</button>
+        {(Object.keys(th.admin.tabs) as Tab[]).map((k) => (
+          <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="tab-ic" aria-hidden>{TAB_ICON[k]}</span>{th.admin.tabs[k]}</button>
         ))}
       </nav>
       <main className="adm-main">

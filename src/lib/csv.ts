@@ -11,7 +11,7 @@ export const toCsv = (rows: unknown[][]) => new Blob(['﻿' + rows.map((r) => r.
 export function drawsCsv(draws: Draw[], branches: Branch[]) {
   const bn = new Map(branches.map((b) => [b.id, b.name]));
   return toCsv([
-    ['วันเวลา', 'สาขา', 'เลขบิล', 'ยอด', 'ชื่อ', 'เบอร์ 4 ตัว', 'รางวัล', 'tier', 'มูลค่า', 'รหัสรางวัล', 'สถานะ', 'พนักงาน', 'ที่มา', 'เหตุผลโมฆะ', 'รอบ', 'hash'],
+    ['วันเวลา', 'สาขา', 'เลขบิล', 'ยอด', 'ชื่อ', 'เบอร์ 4 ตัว', 'รางวัล', 'ระดับ', 'มูลค่า', 'รหัสรางวัล', 'สถานะ', 'พนักงาน', 'ที่มา', 'เหตุผลที่ยกเลิก', 'รอบ', 'รหัสตรวจสอบ'],
     ...[...draws].sort((a, b) => a.id - b.id).map((d) => [
       new Date(d.createdAt).toLocaleString('th-TH'), bn.get(d.branchId), d.billNo, d.billAmount, d.customerName, d.phoneLast4,
       d.prizeName, th.tier[d.tierAtDraw], d.valueAtDraw, d.prizeCode, th.status[d.status], d.staffId,

@@ -144,3 +144,20 @@
 }
 .summary.multi .sum-body { justify-content: flex-start; }
 .ver-line { text-align: center; font-size: 12px; color: var(--ink-2); opacity: .7; }
+
+/* admin header buttons sit on the dark bar: give them their own colours (they inherited white text on white) */
+.adm-head .head-btn { color: var(--ink); background: #fff; border-color: #fff; }
+.adm-head .head-btn.exit { background: var(--red); color: #fff; border-color: var(--red); }
+.adm-head { gap: 10px; flex-wrap: wrap; }
+.adm-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.tab-ic { font-size: 16px; }
+
+/* admin: go-live banner */
+.adm-card.golive { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #FFF8E6; border-color: #F2C14E; }
+.adm-card.golive h3 { font-size: 19px; margin-bottom: 4px; }
+.adm-card.golive p { margin-top: 2px; }
+.golive-btn { width: auto; padding: 0 28px; flex: none; }
+.adm-card.live-ok { display: flex; flex-direction: column; gap: 2px; background: #EAF8EF; border-color: #9fd9b4; }
+
+/* admin tabs wrap onto a second line instead of scrolling sideways */
+.adm-tabs { flex-wrap: wrap; overflow: visible; }

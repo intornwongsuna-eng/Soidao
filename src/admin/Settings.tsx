@@ -6,6 +6,7 @@ import type { BranchId, Campaign, DrawMode } from '../data/types';
 import { evenPhases, MAX_STARS } from '../data/rules';
 import { fromLocalInput, toLocalInput } from '../lib/format';
 import { hashPin } from '../lib/pin';
+import { th } from '../i18n/th';
 
 /** A4: campaign settings, status draft -> live -> closed, PINs, and this device's role. */
 export default function Settings({ data, refresh }: AdminProps) {
@@ -30,8 +31,8 @@ export default function Settings({ data, refresh }: AdminProps) {
   };
   const setStatus = async (status: Campaign['status']) => {
     const text = status === 'live'
-      ? 'เปิดใช้งานแคมเปญ? หลังจากนี้เปลี่ยนโหมดสุ่มไม่ได้ ทุกการแก้สต็อกต้องใส่เหตุผล และรีเซ็ตระดับ 2-3 จะถูกซ่อน\n\nอย่าลืมรีเซ็ตสาขาเพื่อล้างการซ้อมก่อน'
-      : status === 'closed' ? 'ปิดแคมเปญ? เครื่องจะไม่รับสิทธิ์ใหม่' : 'กลับไปเป็นร่าง?';
+      ? 'เริ่มใช้งานจริง?\n\nหลังจากนี้ทุกการสอยนับเป็นรางวัลจริง เปลี่ยนวิธีสุ่มไม่ได้ และการแก้รางวัลต้องใส่เหตุผล\n(ถ้ามีผลซ้อมค้างอยู่ ให้ใช้ปุ่มเริ่มใช้งานจริงในหน้าภาพรวมแทน ระบบจะล้างผลซ้อมให้)'
+      : status === 'closed' ? 'ปิดกิจกรรม? เครื่องจะไม่รับสิทธิ์ใหม่ แต่ยังเปิดดูประวัติและมอบรางวัลได้' : 'กลับไปโหมดซ้อม?';
     if (!confirm(text)) return;
     const patch: Partial<Campaign> = { status };
     if (status === 'live') {
@@ -39,7 +40,7 @@ export default function Settings({ data, refresh }: AdminProps) {
       patch.startAt = start;
       if (data.campaign.pacing.enabled) patch.pacing = { ...data.campaign.pacing, phases: evenPhases(start, data.campaign.endAt, data.campaign.pacing.phases.length || 4) };
     }
-    await storage.updateCampaign(patch, 'manager', 'เปลี่ยนสถานะแคมเปญ');
+    await storage.updateCampaign(patch, 'manager', 'เปลี่ยนสถานะกิจกรรม');
     await refresh();
   };
   const addStaff = async () => {
@@ -64,27 +65,27 @@ export default function Settings({ data, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
-      <Card title="สถานะแคมเปญ">
+      <Card title="สถานะกิจกรรม">
         <div className="status-row">
-          {(['draft', 'live', 'closed'] as const).map((s, i) => <span key={s} className={'step' + (data.campaign.status === s ? ' on' : '')}>{i + 1}. {s === 'draft' ? 'ร่าง' : s === 'live' ? 'เปิดใช้งาน' : 'ปิดแล้ว'}</span>)}
+          {(['draft', 'live', 'closed'] as const).map((s, i) => <span key={s} className={'step' + (data.campaign.status === s ? ' on' : '')}>{i + 1}. {th.admin.campaignStatus[s]}</span>)}
         </div>
         <div className="row-gap">
-          {data.campaign.status === 'draft' && <button className="btn-sm primary" onClick={() => setStatus('live')}>เปิดใช้งานแคมเปญ</button>}
-          {data.campaign.status === 'live' && <button className="btn-sm danger" onClick={() => setStatus('closed')}>ปิดแคมเปญ</button>}
-          {data.campaign.status === 'closed' && <button className="btn-sm" onClick={() => setStatus('live')}>เปิดใช้งานอีกครั้ง</button>}
+          {data.campaign.status === 'draft' && <button className="btn-sm primary" onClick={() => setStatus('live')}>เริ่มใช้งานจริง</button>}
+          {data.campaign.status === 'live' && <button className="btn-sm danger" onClick={() => setStatus('closed')}>ปิดกิจกรรม</button>}
+          {data.campaign.status === 'closed' && <button className="btn-sm" onClick={() => setStatus('live')}>เปิดกิจกรรมอีกครั้ง</button>}
         </div>
       </Card>
 
-      <Card title="แคมเปญ" right={<button className="btn-sm primary" onClick={saveAll}>บันทึก</button>}>
+      <Card title="ข้อมูลกิจกรรม" right={<button className="btn-sm primary" onClick={saveAll}>บันทึก</button>}>
         <div className="form-grid">
-          <label className="span2">ชื่อแคมเปญ<input className="input" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></label>
+          <label className="span2">ชื่อกิจกรรม<input className="input" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></label>
           <label>เริ่ม<input className="input" type="datetime-local" value={toLocalInput(c.startAt)} onChange={(e) => setC({ ...c, startAt: fromLocalInput(e.target.value) })} /></label>
           <label>สิ้นสุด<input className="input" type="datetime-local" value={toLocalInput(c.endAt)} onChange={(e) => setC({ ...c, endAt: fromLocalInput(e.target.value) })} /></label>
           <label>ยอดขั้นต่ำต่อสิทธิ์ (บาท)<input className="input" inputMode="numeric" value={c.minSpend} onChange={(e) => setC({ ...c, minSpend: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>
           <label>เพดานสิทธิ์ต่อบิล (ได้ 1 สิทธิ์ทุกยอดขั้นต่ำ)<input className="input" inputMode="numeric" value={c.maxDrawsPerBill} onChange={(e) => setC({ ...c, maxDrawsPerBill: Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1) })} /></label>
-          <label>โหมดสุ่ม {!draft && <small className="muted">(ล็อกหลังเปิดใช้งาน)</small>}
+          <label>วิธีสุ่ม {!draft && <small className="muted">(เปลี่ยนไม่ได้ระหว่างใช้งานจริง)</small>}
             <select className="input" disabled={!draft} value={c.drawMode} onChange={(e) => setC({ ...c, drawMode: e.target.value as DrawMode })}>
-              <option value="stock">A · ตามสต็อก (แนะนำ)</option><option value="weight">B · น้ำหนักกำหนดเอง</option><option value="percent">C · เปอร์เซ็นต์ตายตัว</option>
+              <option value="stock">ตามจำนวนรางวัลที่เหลือ (แนะนำ)</option><option value="weight">กำหนดน้ำหนักเอง</option><option value="percent">กำหนดเปอร์เซ็นต์ตายตัว</option>
             </select></label>
           <label>จำนวนดาวบนต้น (สูงสุด {MAX_STARS})<input className="input" inputMode="numeric" value={c.visibleStars} onChange={(e) => setC({ ...c, visibleStars: Math.min(MAX_STARS, Math.max(1, Number(e.target.value.replace(/\D/g, '')) || 1)) })} /></label>
           <label>เลขที่อนุญาตชิงโชค<input className="input" value={c.permitNo} onChange={(e) => setC({ ...c, permitNo: e.target.value })} /></label>
@@ -94,8 +95,8 @@ export default function Settings({ data, refresh }: AdminProps) {
         </div>
       </Card>
 
-      <Card title="คุมจังหวะรางวัลทอง (pacing)" right={<button className="btn-sm primary" onClick={saveAll}>บันทึก</button>}>
-        <label className="check"><input type="checkbox" checked={c.pacing.enabled} onChange={(e) => setC({ ...c, pacing: { ...c.pacing, enabled: e.target.checked } })} /> เปิดใช้</label>
+      <Card title="ทยอยปล่อยรางวัลทอง (กันรางวัลใหญ่ออกหมดตั้งแต่วันแรก)" right={<button className="btn-sm primary" onClick={saveAll}>บันทึก</button>}>
+        <label className="check"><input type="checkbox" checked={c.pacing.enabled} onChange={(e) => setC({ ...c, pacing: { ...c.pacing, enabled: e.target.checked } })} /> เปิดใช้การทยอยปล่อย</label>
         <div className="form-grid">
           <label>เพดานทองต่อวันต่อสาขา (0 = ไม่จำกัด)<input className="input" inputMode="numeric" value={c.pacing.dailyCapGold} onChange={(e) => setC({ ...c, pacing: { ...c.pacing, dailyCapGold: Number(e.target.value.replace(/\D/g, '')) || 0 } })} /></label>
           <label>จำนวนช่วง<select className="input" value={phases.length} onChange={(e) => setC({ ...c, pacing: { ...c.pacing, phases: evenPhases(c.startAt, c.endAt, Number(e.target.value)) } })}>
@@ -110,7 +111,7 @@ export default function Settings({ data, refresh }: AdminProps) {
           ))}</tbody>
         </table>
         <div className="row-gap"><button className="btn-sm" onClick={() => setC({ ...c, pacing: { ...c.pacing, phases: evenPhases(c.startAt, c.endAt, phases.length) } })}>กระจายช่วงเท่าๆ กัน</button></div>
-        <p className="muted small">แต่ละรางวัลทองปล่อยได้ไม่เกิน (สต็อก × % ของช่วง) ปัดลง ช่วงสุดท้ายปล่อย 100% ถ้าเหลือแต่รางวัลที่ล็อก ระบบปลดล็อกเองและบันทึกใน audit log</p>
+        <p className="muted small">แบ่งกิจกรรมเป็นช่วงๆ แต่ละช่วงปล่อยรางวัลทองได้ไม่เกิน % ที่ตั้ง (สะสม) ช่วงสุดท้ายปล่อยครบ 100% ถ้าเหลือแต่รางวัลทองที่ยังไม่ปล่อย ระบบจะปล่อยให้เองและบันทึกไว้ในประวัติ</p>
       </Card>
 
       <Card title="พนักงาน (PIN 4 หลัก)">

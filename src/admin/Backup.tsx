@@ -69,37 +69,37 @@ export default function Backup({ data, refresh }: AdminProps) {
   return (
     <div className="adm-grid">
       <Card title="สำรองข้อมูล">
-        <p className="muted small">ไฟล์ JSON รวมทุกตารางและภาพการ์ด ใช้ย้ายเครื่องเมื่อมือถือเสีย ควรสำรองทุกวันหลังปิดร้าน</p>
+        <p className="muted small">เก็บข้อมูลทั้งหมดของเครื่องนี้ (การสอย รางวัล ภาพการ์ด) ไว้ในไฟล์เดียว ใช้ย้ายไปเครื่องใหม่ถ้ามือถือเสีย ควรกดทุกวันหลังปิดร้าน แล้วส่งไฟล์เก็บไว้นอกเครื่อง</p>
         <div className="row-gap">
-          <button className="btn-sm primary" onClick={() => backup()}>ดาวน์โหลดไฟล์สำรอง (JSON)</button>
-          <button className="btn-sm" onClick={async () => { const day = localDayKey(Date.now()); downloadBlob(drawsCsv(await storage.listDraws({ day }), data.branches), `soi-dao-${day}.csv`); }}>CSV วันนี้</button>
-          <button className="btn-sm" onClick={() => restoreRef.current?.click()}>กู้คืนจากไฟล์</button>
+          <button className="btn-sm primary" onClick={() => backup()}>⤓ ดาวน์โหลดไฟล์สำรอง</button>
+          <button className="btn-sm" onClick={async () => { const day = localDayKey(Date.now()); downloadBlob(drawsCsv(await storage.listDraws({ day }), data.branches), `soi-dao-${day}.csv`); }}>⤓ รายงานวันนี้ (เปิดใน Excel)</button>
+          <button className="btn-sm" onClick={() => restoreRef.current?.click()}>กู้คืนจากไฟล์สำรอง</button>
           <input ref={restoreRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void restore(f); e.target.value = ''; }} />
         </div>
       </Card>
 
-      <Card title="ไฟล์ตั้งค่ารางวัล (ใช้กับเครื่องสาขาอื่น)">
-        <p className="muted small">มีรางวัล สต็อกตั้งต้น ลายการ์ด ตั้งค่าแคมเปญ และ PIN (แบบ hash) ไม่มีบันทึกการสุ่ม ตั้งครั้งเดียวแล้วนำเข้าอีก 3 เครื่อง</p>
+      <Card title="คัดลอกการตั้งค่าไปเครื่องสาขาอื่น">
+        <p className="muted small">มีรายการรางวัล จำนวนต่อสาขา ภาพการ์ด ค่าตั้งกิจกรรม และ PIN (เข้ารหัสไว้) แต่ไม่มีผลการสอย ตั้งค่าที่เครื่องแรกแล้วนำไฟล์นี้ไปใส่อีก 3 สาขา</p>
         <div className="row-gap">
-          <button className="btn-sm" onClick={async () => downloadJson(await storage.exportPrizeConfig(), `soi-dao-prize-config-${stamp()}.json`)}>ส่งออกไฟล์ตั้งค่า</button>
+          <button className="btn-sm" onClick={async () => downloadJson(await storage.exportPrizeConfig(), `soi-dao-prize-config-${stamp()}.json`)}>⤓ ส่งออกไฟล์ตั้งค่า</button>
           <button className="btn-sm" disabled={data.campaign.status !== 'draft'} onClick={() => configRef.current?.click()}>นำเข้าไฟล์ตั้งค่า</button>
           <input ref={configRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importConfig(f); e.target.value = ''; }} />
         </div>
       </Card>
 
-      <Card title="รีเซ็ต">
+      <Card title="ล้างข้อมูล">
         <div className="reset-list">
           <div className="reset-item">
-            <b>1. รีเซ็ตสาขา</b><p className="muted small">คืนสต็อกสาขาเดียวกลับค่าตั้งต้น บันทึกเดิมย้ายไป "รอบที่ผ่านมา" ไม่หาย ใช้ล้างการซ้อมก่อนเปิดงาน</p>
+            <b>1. ล้างผลการสอยของสาขา</b><p className="muted small">คืนจำนวนรางวัลของสาขาที่เลือกกลับเป็นค่าเต็ม ผลเดิมไม่ถูกลบ แต่ย้ายไปเก็บเป็น "รอบก่อน" (ปกติใช้ปุ่ม "เริ่มใช้งานจริง" ในหน้าภาพรวมแทนได้)</p>
             <div className="row-gap">
               <select className="input sm" value={branch} onChange={(e) => setBranch(e.target.value as BranchId)}>{data.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-              <button className="btn-sm danger" onClick={() => setReset(1)}>รีเซ็ตสาขา</button>
+              <button className="btn-sm danger" onClick={() => setReset(1)}>ล้างผลของสาขานี้</button>
             </div>
           </div>
-          {live ? <p className="muted small">ระดับ 2–3 ถูกซ่อนขณะแคมเปญเปิดใช้งาน ต้องปิดแคมเปญก่อน</p> : (
+          {live ? <p className="muted small">ข้อ 2–3 ซ่อนไว้ระหว่างใช้งานจริง ต้องปิดกิจกรรมก่อน (กันการล้างข้อมูลกลางกิจกรรม)</p> : (
             <>
-              <div className="reset-item"><b>2. รีเซ็ตแคมเปญ</b><p className="muted small">ทุกสาขาเริ่มรอบใหม่ สถานะกลับเป็นร่าง รายการรางวัลและการ์ดยังอยู่</p>
-                <button className="btn-sm danger" onClick={() => setReset(2)}>รีเซ็ตแคมเปญ</button></div>
+              <div className="reset-item"><b>2. เริ่มกิจกรรมใหม่ทั้งหมด</b><p className="muted small">ทุกสาขากลับเป็นค่าเต็มและกลับเป็นโหมดซ้อม รายการรางวัลและภาพการ์ดยังอยู่</p>
+                <button className="btn-sm danger" onClick={() => setReset(2)}>เริ่มกิจกรรมใหม่</button></div>
               <div className="reset-item"><b>3. ล้างเครื่อง</b><p className="muted small">ลบทุกอย่างรวมภาพการ์ด ต้องดาวน์โหลดไฟล์สำรองในรอบนี้ก่อน</p>
                 <button className="btn-sm danger" disabled={!backedUp} onClick={() => setReset(3)}>ล้างเครื่อง</button>
                 {!backedUp && <small className="muted"> (กด "ดาวน์โหลดไฟล์สำรอง" ก่อน)</small>}</div>
@@ -111,7 +111,7 @@ export default function Backup({ data, refresh }: AdminProps) {
       {reset && (
         <div className="modal-back">
           <div className="modal">
-            <h3>{reset === 1 ? `รีเซ็ตสาขา ${data.branches.find((b) => b.id === branch)?.name}` : reset === 2 ? 'รีเซ็ตแคมเปญ' : 'ล้างเครื่อง'}</h3>
+            <h3>{reset === 1 ? `ล้างผลการสอยของ ${data.branches.find((b) => b.id === branch)?.name}` : reset === 2 ? 'เริ่มกิจกรรมใหม่ทั้งหมด' : 'ล้างเครื่อง'}</h3>
             <p className="muted small">ระบบจะดาวน์โหลดไฟล์สำรองอัตโนมัติก่อนรีเซ็ต</p>
             <label>พิมพ์คำว่า "{th.admin.resetWord}"<input className="input" value={word} onChange={(e) => setWord(e.target.value)} /></label>
             <label>PIN ผู้จัดการอีกครั้ง<input className="input" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>

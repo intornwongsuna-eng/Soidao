@@ -25,7 +25,7 @@ export default function Cards({ data, refresh }: AdminProps) {
       const { blob, width, height } = await toCardWebp(f);
       const id = await storage.putCard(blob, width, height);
       setDraft({ ...draft, cardImageId: id });
-      flash(`ย่อเป็น WebP ${width}×${height} ขนาด ${(blob.size / 1024).toFixed(0)} KB`);
+      flash('อัปโหลดภาพการ์ดแล้ว');
     } catch (e) { flash(String((e as Error).message)); }
   };
   const uploadBack = async (f: File) => {
@@ -52,7 +52,7 @@ export default function Cards({ data, refresh }: AdminProps) {
       await storage.setMeta(BG_META, BG_ASSET);
       await storage.audit('manager', 'backdrop.set', BG_ASSET, null, { width, height, kb: Math.round(blob.size / 1024) });
       await loadBg();
-      flash(`ตั้งภาพพื้นหลังแล้ว ${width}×${height} · ${(blob.size / 1024).toFixed(0)} KB`);
+      flash('ตั้งภาพพื้นหลังแล้ว');
     } catch (e) { flash(String((e as Error).message)); }
   };
   const clearBg = async () => {
@@ -80,7 +80,7 @@ export default function Cards({ data, refresh }: AdminProps) {
           {bgUrl && <button className="btn-sm danger" onClick={clearBg}>ใช้พื้นหลังแบบเดิม</button>}
         </div>}>
         <p className="muted small">ใช้ภาพที่มีสิทธิ์ใช้งาน (ถ่ายเองหรือซื้อลิขสิทธิ์) แนะนำภาพบรรยากาศคริสต์มาสโทนอุ่น เช่น ไฟประดับเบลอ ห้องตกแต่ง หิมะ ไม่ต้องมีต้นคริสต์มาสในภาพ
-          ระบบย่อเป็น WebP ไม่เกิน 700 KB และลงโทนแดงให้ตัวหนังสืออ่านง่ายอัตโนมัติ มีผลเมื่อออกจากหลังบ้าน</p>
+          ระบบย่อขนาดไฟล์และลงโทนแดงให้ตัวหนังสืออ่านง่ายอัตโนมัติ เห็นผลเมื่อกลับหน้าต้นไม้</p>
         {bgUrl ? <img className="bg-preview" src={bgUrl} alt="" /> : <p className="muted">ยังไม่มีภาพ ใช้พื้นหลังแดงไฟเบลอแบบเดิม</p>}
       </Card>
       <Card title="หลังการ์ด (ใช้ร่วมทุกรางวัล)" right={
@@ -88,7 +88,7 @@ export default function Cards({ data, refresh }: AdminProps) {
         <div className="card-thumb" key={backKey}><CardBack /></div>
       </Card>
       <Card title="หน้าการ์ดต่อรางวัล">
-        <p className="muted small">แนะนำภาพ 1080×1620 (2:3) ระบบครอปกลางและย่อเป็น WebP ไม่เกิน 300 KB ให้อัตโนมัติ รางวัลที่ไม่มีภาพใช้ template ตาม tier</p>
+        <p className="muted small">ภาพแนวตั้งสัดส่วน 2:3 (เช่น 1080×1620) ระบบตัดกลางและย่อขนาดให้อัตโนมัติ รางวัลที่ไม่มีภาพจะใช้การ์ดสำเร็จรูปตามระดับรางวัล</p>
         <div className="card-grid">
           {data.prizes.map((p) => (
             <button key={p.id} className="card-pick" onClick={() => setSel(p)}>
@@ -106,8 +106,8 @@ export default function Cards({ data, refresh }: AdminProps) {
               <div className="card-thumb lg"><PrizeCard name={draft.name} tier={draft.tier} template={draft.template} imageId={draft.cardImageId} /></div>
               <div className="form-col">
                 <label className="btn-sm">อัปโหลดภาพหน้าการ์ด<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} /></label>
-                {draft.cardImageId && <button className="btn-sm" onClick={() => setDraft({ ...draft, cardImageId: null })}>ใช้ template แทนภาพ</button>}
-                <h4>Template</h4>
+                {draft.cardImageId && <button className="btn-sm" onClick={() => setDraft({ ...draft, cardImageId: null })}>ใช้การ์ดสำเร็จรูปแทนภาพ</button>}
+                <h4>การ์ดสำเร็จรูป</h4>
                 <label>สีป้าย/เหรียญ<input type="color" value={draft.template?.accent || '#E6192B'} onChange={(e) => setDraft({ ...draft, template: { ...draft.template, accent: e.target.value } })} /></label>
                 <label>ไอคอน<div className="icon-row">{ICONS.map((i) => (
                   <button key={i} className={(draft.template?.icon || '★') === i ? 'on' : ''} onClick={() => setDraft({ ...draft, template: { ...draft.template, icon: i } })}>{i}</button>))}</div></label>
