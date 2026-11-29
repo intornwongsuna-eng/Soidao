@@ -8,7 +8,7 @@ import type { TreeApi } from './three/TreeScene';
 import Tree2D from './three/Tree2D';
 import Backdrop from './ui/Backdrop';
 import ErrorBoundary from './ui/ErrorBoundary';
-import { applyUpdate, onUpdateReady, updateReady } from './ui/update';
+import { applyUpdate, justOpened, onUpdateReady, updateReady } from './ui/update';
 import { MAX_STARS } from './data/rules';
 import Idle from './screens/Idle';
 import StaffForm, { type Session } from './screens/StaffForm';
@@ -102,8 +102,10 @@ export default function App() {
   const [hasUpdate, setHasUpdate] = useState(updateReady());
   useEffect(() => onUpdateReady(() => setHasUpdate(true)), []);
   useEffect(() => {
-    if (!hasUpdate || screen.name !== 'idle' || oddsOpen || pinOpen) return;
-    const t = window.setTimeout(applyUpdate, 4000);
+    if (!hasUpdate || oddsOpen || pinOpen) return;
+    const safe = screen.name === 'idle' || screen.name === 'setup' || (screen.name === 'loading' && justOpened());
+    if (!safe) return;
+    const t = window.setTimeout(applyUpdate, justOpened() ? 300 : 1500);
     return () => clearTimeout(t);
   }, [hasUpdate, screen.name, oddsOpen, pinOpen]);
 

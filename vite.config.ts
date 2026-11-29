@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string };
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(`${pkg.version} · ${new Date().toISOString().slice(0, 10)}`) },
+  // version + Bangkok build time, so staff can see which deploy a device is running
+  define: { __APP_VERSION__: JSON.stringify(`${pkg.version} · ${new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16)}`) },
   base: './',
   plugins: [
     react(),

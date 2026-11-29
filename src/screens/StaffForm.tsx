@@ -146,6 +146,7 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
           <button className="btn btn-link" onClick={dailyCsv}>{th.staff.dailyCsv}</button>
           <button className="btn btn-link" onClick={onManage}>{th.staff.manage}</button>
         </div>
+        <div className="ver-line">v{__APP_VERSION__}</div>
       </div>
     </div>
   );

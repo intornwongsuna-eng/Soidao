@@ -149,6 +149,9 @@ export const th = {
     },
     reasonPrompt: 'แคมเปญเปิดใช้งานแล้ว ใส่เหตุผลของการแก้ไขนี้',
     resetWord: 'รีเซ็ต',
+    checkUpdate: 'ตรวจหาอัปเดต',
+    upToDate: (v: string) => `ใช้เวอร์ชันล่าสุดอยู่แล้ว (v${v})`,
+    updateOffline: 'ตรวจไม่ได้ ตอนนี้ออฟไลน์อยู่',
   },
 };
 export type Th = typeof th;

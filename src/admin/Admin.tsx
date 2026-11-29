@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { AppData } from '../App';
 import { th } from '../i18n/th';
+import { checkForUpdate } from '../ui/update';
 import Dashboard from './Dashboard';
 import Prizes from './Prizes';
 import Cards from './Cards';
@@ -19,7 +20,10 @@ export default function Admin({ data, refresh, onExit, initialTab = 'dash' }: { 
     <div className="admin">
       <header className="adm-head">
         <div><b>{th.admin.title}</b> <span className={'pill st-' + st}>{th.admin.campaignStatus[st]}</span> <small className="ver">v{__APP_VERSION__}</small></div>
-        <button className="btn-sm" onClick={onExit}>{th.admin.exit}</button>
+        <div className="row-gap">
+          <button className="btn-sm" onClick={async () => { const r = await checkForUpdate(); if (r !== 'updating') alert(r === 'latest' ? th.admin.upToDate(__APP_VERSION__) : th.admin.updateOffline); }}>{th.admin.checkUpdate}</button>
+          <button className="btn-sm" onClick={onExit}>{th.admin.exit}</button>
+        </div>
       </header>
       <nav className="adm-tabs">
         {(Object.keys(th.admin.tabs) as Tab[]).map((k, i) => (

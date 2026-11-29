@@ -143,3 +143,4 @@
   .pc-medal { margin: 4% 0 2%; }
 }
 .summary.multi .sum-body { justify-content: flex-start; }
+.ver-line { text-align: center; font-size: 12px; color: var(--ink-2); opacity: .7; }
