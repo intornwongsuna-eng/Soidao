@@ -37,11 +37,13 @@ export function BranchTabs({ data, view, setView }: { data: AppData; view: Branc
 export default function Idle(p: {
   data: AppData; view: BranchId; setView: (b: BranchId) => void; remaining: number;
   onStart: () => void; onOdds: () => void; onAdmin: () => void; onToggleSound: () => void;
+  /** Head office: may draw for whichever branch is shown. */
+  anyBranch?: boolean;
 }) {
   const { device, campaign, branches } = p.data;
   const now = Date.now();
   const demo = device.mode === 'demo';
-  const own = demo || p.view === device.branchId;
+  const own = demo || !!p.anyBranch || p.view === device.branchId;
   const ended = campaign.status === 'closed' || (campaign.status === 'live' && now > campaign.endAt);
   const notStarted = campaign.status === 'live' && now < campaign.startAt;
   const soldOut = p.remaining === 0;

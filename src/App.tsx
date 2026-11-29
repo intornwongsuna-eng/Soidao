@@ -181,7 +181,7 @@ export default function App() {
       )}
 
       {screen.name === 'idle' && (
-        <Idle data={data} view={view} setView={setView} remaining={remainingOf(view)}
+        <Idle data={data} view={view} setView={setView} remaining={remainingOf(view)} anyBranch={centralProfile()?.role === 'hq'}
           onStart={async () => {
             if (demo) return setScreen({ name: 'pick', session: demoSession(view) });
             // head office draws for the branch shown on the tree

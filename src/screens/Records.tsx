@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppData } from '../App';
 import type { Draw } from '../data/types';
-import { storage } from '../data/store';
+import { storage, centralProfile } from '../data/store';
 import { localDayKey } from '../data/rules';
 import { hashPin } from '../lib/pin';
 import { fmtDate, fmtDateTime, fmtNum } from '../lib/format';
@@ -25,7 +25,8 @@ export default function Records({ data, onBack }: { data: AppData; onBack: () =>
   const [armed, setArmed] = useState<number | null>(null);
   const [flash, setFlash] = useState('');
   const armTimer = useRef<number | undefined>(undefined);
-  const branchId = data.device.mode === 'branch' ? data.device.branchId : undefined;
+  // head office sees every branch's records; a branch device only its own
+  const branchId = data.device.mode === 'branch' && centralProfile()?.role !== 'hq' ? data.device.branchId : undefined;
 
   const load = async () => {
     const list = await storage.listDraws({ branchId, q: q.trim() || undefined });
