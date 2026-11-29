@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
-import { Card } from './Admin';
+import { Card, PageHead } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { ChainReport } from '../data/storage';
 import type { Draw, Tier } from '../data/types';
@@ -71,6 +71,7 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
+      <PageHead title={th.admin.tabs.dash} desc={th.admin.pages.dash} />
       {campaign.status === 'draft' && (
         <section className="adm-card golive">
           <div>
@@ -97,35 +98,42 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
       )}
 
       <Card title={th.admin.dash.perBranch} right={
-        <button className="btn-sm" onClick={async () => downloadBlob(drawsCsv(await storage.listDraws({ day: today }), branches), `soi-dao-all-${today}.csv`)}>⤓ {th.admin.dash.todayReport}</button>}>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead><tr><th>{th.admin.dash.branch}</th><th>{th.admin.dash.today}</th><th>{th.admin.dash.total}</th><th>{th.admin.dash.leftGold}</th><th>{th.admin.dash.leftSilver}</th><th>{th.admin.dash.leftGreen}</th><th>{th.admin.dash.leftAll}</th></tr></thead>
-            <tbody>
-              {branches.map((b) => {
-                const bd = draws.filter((d) => d.branchId === b.id && d.status !== 'void');
-                const st = stock.filter((s) => s.branchId === b.id);
-                const byTier = (t: Tier) => st.filter((s) => tierOf.get(s.prizeId) === t).reduce((a, s) => a + s.remaining, 0);
-                const init = st.reduce((a, s) => a + s.initial, 0), rem = st.reduce((a, s) => a + s.remaining, 0);
-                return (
-                  <tr key={b.id} className={b.id === device.branchId ? 'mine' : ''}>
-                    <td>{b.name}{b.id === device.branchId && device.mode === 'branch' ? ` (${th.admin.dash.thisDevice})` : ''}</td>
-                    <td>{bd.filter((d) => localDayKey(d.createdAt) === today).length}</td>
-                    <td>{bd.length}</td><td>{byTier('gold')}</td><td>{byTier('silver')}</td><td>{byTier('green')}</td>
-                    <td>{rem} / {init}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <button className="btn-sm" onClick={async () => downloadBlob(drawsCsv(await storage.listDraws({ day: today }), branches), `soi-dao-all-${today}.csv`)}>⤓ {th.admin.dash.todayReportShort}</button>}>
+        <div className="adm2-stats">
+          {branches.map((b) => {
+            const bd = draws.filter((d) => d.branchId === b.id && d.status !== 'void');
+            const st = stock.filter((s) => s.branchId === b.id);
+            const byTier = (t: Tier) => st.filter((s) => tierOf.get(s.prizeId) === t).reduce((a, s) => a + s.remaining, 0);
+            const init = st.reduce((a, s) => a + s.initial, 0), rem = st.reduce((a, s) => a + s.remaining, 0);
+            const mine = b.id === device.branchId && device.mode === 'branch';
+            return (
+              <div key={b.id} className={'adm2-stat' + (mine ? ' mine' : '')}>
+                <div className="name"><span>{b.name}</span>{mine && <span className="adm2-tag gold">{th.admin.dash.thisDevice}</span>}</div>
+                <div className="nums">
+                  <span><b>{bd.filter((d) => localDayKey(d.createdAt) === today).length}</b>{th.admin.dash.today}</span>
+                  <span><b>{bd.length}</b>{th.admin.dash.total}</span>
+                  <span><b>{rem}</b>{th.admin.dash.leftOf(init)}</span>
+                </div>
+                <div className="adm2-bar" aria-hidden><i style={{ width: `${init ? (rem / init) * 100 : 0}%` }} /></div>
+                <div className="adm2-tiers"><span>🟡 {byTier('gold')}</span><span>⚪ {byTier('silver')}</span><span>🟢 {byTier('green')}</span></div>
+              </div>
+            );
+          })}
         </div>
-        <p className="muted small">{th.admin.dash.onlyThisDevice}</p>
+        <p className="muted small" style={{ marginTop: 10 }}>{th.admin.dash.onlyThisDevice}</p>
       </Card>
 
       <Card title={th.admin.dash.goldWinners(gold.length)}>
         {gold.length === 0 ? <p className="muted">{th.admin.dash.none}</p> : (
-          <table className="tbl"><thead><tr><th>{th.admin.dash.when}</th><th>{th.admin.dash.branch}</th><th>{th.admin.dash.prize}</th><th>{th.admin.dash.winner}</th><th>{th.summary.code}</th></tr></thead>
-            <tbody>{gold.map((d) => <tr key={d.id}><td>{fmtDateTime(d.createdAt)}</td><td>{branches.find((b) => b.id === d.branchId)?.name}</td><td>{d.prizeName}</td><td>{d.customerName || '—'} {d.phoneLast4 && `(${d.phoneLast4})`}</td><td className="mono">{d.prizeCode}</td></tr>)}</tbody></table>
+          <div className="adm2-list" style={{ display: 'flex' }}>
+            {gold.map((d) => (
+              <div key={d.id} className="adm2-row t-gold">
+                <div className="main"><span className="title">{d.prizeName}</span>
+                  <span className="sub">{d.customerName || '—'}{d.phoneLast4 ? ` · ${d.phoneLast4}` : ''} · {branches.find((b) => b.id === d.branchId)?.name} · {fmtDateTime(d.createdAt)}</span></div>
+                <div className="side"><span className="mono">{d.prizeCode}</span></div>
+              </div>
+            ))}
+          </div>
         )}
       </Card>
 
@@ -137,6 +145,7 @@ export default function Dashboard({ data, go, refresh }: AdminProps) {
           <li><span>{th.admin.dash.installed}</span><b>{persisted === null ? '—' : persisted ? th.admin.dash.yes : th.admin.dash.notYet}</b></li>
           <li><span>{th.admin.dash.device}</span><b>{device.mode === 'demo' ? th.admin.dash.demoDevice : th.admin.dash.branchDevice(branches.find((b) => b.id === device.branchId)?.name ?? '')} · {device.source === 'ticket' ? th.admin.dash.srcTicket : th.admin.dash.srcWeb}</b></li>
           <li><span>{th.admin.dash.period}</span><b>{fmtDateTime(campaign.startAt)} – {fmtDateTime(campaign.endAt)}</b></li>
+          <li><span>{th.admin.dash.version}</span><b>v{__APP_VERSION__}</b></li>
         </ul>
       </Card>
     </div>

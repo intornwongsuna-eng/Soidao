@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
+import { PageHead } from './Admin';
 import { Card, reasonIfLive, Toast, useReason } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { BranchId, Campaign, DrawMode } from '../data/types';
@@ -65,6 +66,7 @@ export default function Settings({ data, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
+      <PageHead title={th.admin.tabs.settings} desc={th.admin.pages.settings} />
       <Card title="สถานะกิจกรรม">
         <div className="status-row">
           {(['draft', 'live', 'closed'] as const).map((s, i) => <span key={s} className={'step' + (data.campaign.status === s ? ' on' : '')}>{i + 1}. {th.admin.campaignStatus[s]}</span>)}

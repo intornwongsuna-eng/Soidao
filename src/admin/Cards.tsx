@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
+import { PageHead } from './Admin';
+import { th } from '../i18n/th';
 import { Card, reasonIfLive, Toast, useReason } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { Prize } from '../data/types';
@@ -74,6 +76,7 @@ export default function Cards({ data, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
+      <PageHead title={th.admin.tabs.cards} desc={th.admin.pages.cards} />
       <Card title="ภาพพื้นหลังหน้าต้นไม้" right={
         <div className="row-gap">
           <label className="btn-sm">อัปโหลดภาพ<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadBg(f); e.target.value = ''; }} /></label>

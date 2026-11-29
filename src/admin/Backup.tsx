@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { AdminProps } from './Admin';
+import { PageHead } from './Admin';
 import { Card, Toast } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { BackupFile, PrizeConfigFile } from '../data/storage';
@@ -68,6 +69,7 @@ export default function Backup({ data, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
+      <PageHead title={th.admin.tabs.backup} desc={th.admin.pages.backup} />
       <Card title="สำรองข้อมูล">
         <p className="muted small">เก็บข้อมูลทั้งหมดของเครื่องนี้ (การสอย รางวัล ภาพการ์ด) ไว้ในไฟล์เดียว ใช้ย้ายไปเครื่องใหม่ถ้ามือถือเสีย ควรกดทุกวันหลังปิดร้าน แล้วส่งไฟล์เก็บไว้นอกเครื่อง</p>
         <div className="row-gap">

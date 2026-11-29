@@ -11,6 +11,7 @@ import '@fontsource/ibm-plex-sans-thai/latin-600.css';
 import '@fontsource/ibm-plex-sans-thai/latin-700.css';
 import './styles.css';
 import './gacha.css';
+import './admin.css';
 import App from './App';
 import ErrorBoundary from './ui/ErrorBoundary';
 import { markUpdateReady, setUpdater } from './ui/update';

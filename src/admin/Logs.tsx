@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AdminProps } from './Admin';
-import { Card, Toast } from './Admin';
+import { Card, Chips, MoreMenu, PageHead, Toast } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { ChainReport, DrawFilter } from '../data/storage';
 import type { AuditLog, BranchId, Draw } from '../data/types';
@@ -34,39 +34,76 @@ export default function Logs({ data, refresh }: AdminProps) {
 
   return (
     <div className="adm-grid">
-      <Card title="ตรวจความถูกต้องของข้อมูล" right={<button className="btn-sm" onClick={async () => setChain(await storage.verifyChains())}>ตรวจตอนนี้</button>}>
-        {chain ? (chain.ok
-          ? <p className="ok">✓ ข้อมูลถูกต้อง ไม่มีการแก้ไขนอกระบบ · สอยทั้งหมด {fmtNum(chain.draws)} ครั้ง · ตรวจเมื่อ {fmtDateTime(chain.checkedAt)}</p>
-          : <div className="bad"><b>⚠ พบข้อมูลถูกแก้ไขนอกระบบ</b> แจ้งผู้ดูแลระบบ
-            {chain.drawBreaks.length > 0 && <div>รายการสอยลำดับที่: {chain.drawBreaks.join(', ')}</div>}
-            {chain.auditBreaks.length > 0 && <div>ประวัติการแก้ไขลำดับที่: {chain.auditBreaks.join(', ')}</div>}
-            {chain.statusMismatch.length > 0 && <div>สถานะไม่ตรงกับประวัติ: {chain.statusMismatch.join(', ')}</div>}</div>)
-          : <p className="muted">กด "ตรวจตอนนี้" ระบบจะเช็กว่าทุกรายการไม่ถูกแก้ไขนอกระบบ</p>}
+      <PageHead title={`${th.admin.tabs.logs} (${rows.length})`} desc={th.admin.pages.logs}>
+        <MoreMenu>
+          <button onClick={() => downloadBlob(drawsCsv(rows, data.branches), `soi-dao-log-${stamp()}.csv`)}>⤓ ดาวน์โหลดรายการที่เห็น (Excel)</button>
+          <button onClick={async () => setChain(await storage.verifyChains())}>🛡 ตรวจความถูกต้องของข้อมูล</button>
+          <button onClick={() => setAudit(audit ? null : [])}>{audit ? 'ซ่อนประวัติการแก้ไข' : '🕘 ประวัติการแก้ไขในหลังบ้าน'}</button>
+        </MoreMenu>
+      </PageHead>
+
+      {chain && (
+        <section className={'adm-card ' + (chain.ok ? 'live-ok' : 'golive')}>
+          {chain.ok
+            ? <b>✓ ข้อมูลถูกต้อง ไม่มีการแก้ไขนอกระบบ · สอยทั้งหมด {fmtNum(chain.draws)} ครั้ง · ตรวจเมื่อ {fmtDateTime(chain.checkedAt)}</b>
+            : <div className="bad"><b>⚠ พบข้อมูลถูกแก้ไขนอกระบบ</b> แจ้งผู้ดูแลระบบ
+              {chain.drawBreaks.length > 0 && <div>รายการสอยลำดับที่: {chain.drawBreaks.join(', ')}</div>}
+              {chain.auditBreaks.length > 0 && <div>ประวัติการแก้ไขลำดับที่: {chain.auditBreaks.join(', ')}</div>}
+              {chain.statusMismatch.length > 0 && <div>สถานะไม่ตรงกับประวัติ: {chain.statusMismatch.join(', ')}</div>}</div>}
+        </section>
+      )}
+
+      <Card>
+        <div className="adm2-search">
+          <input className="input" placeholder="ค้นหาเลขบิล ชื่อ หรือรหัสรางวัล" value={f.q ?? ''} onChange={(e) => setF({ ...f, q: e.target.value })} />
+          <Chips value={(f.status ?? 'all') as string} onChange={(v) => setF({ ...f, status: v === 'all' ? undefined : v })} options={[
+            { id: 'all', label: 'ทั้งหมด' }, { id: 'revealed', label: 'รอมอบ' }, { id: 'redeemed', label: 'มอบแล้ว' }, { id: 'void', label: 'ยกเลิกแล้ว' },
+          ]} />
+          <details className="adm2-more-filters">
+            <summary>ตัวกรองเพิ่มเติม</summary>
+            <div className="form-grid">
+              <label>สาขา<select className="input" value={f.branchId ?? ''} onChange={(e) => setF({ ...f, branchId: (e.target.value || undefined) as BranchId })}>
+                <option value="">ทุกสาขา</option>{data.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+              <label>วันที่<input className="input" type="date" value={f.day ?? ''} onChange={(e) => setF({ ...f, day: e.target.value || undefined })} /></label>
+              <label>ระดับรางวัล<select className="input" value={f.tier ?? ''} onChange={(e) => setF({ ...f, tier: e.target.value || undefined })}>
+                <option value="">ทุกระดับ</option><option value="gold">ทอง</option><option value="silver">เงิน</option><option value="green">เขียว</option></select></label>
+              <label className="check"><input type="checkbox" checked={!!f.allRounds} onChange={(e) => setF({ ...f, allRounds: e.target.checked })} /> รวมผลรอบซ้อม / รอบก่อน</label>
+            </div>
+            <div className="row-gap" style={{ marginTop: 8 }}>
+              <button className="btn-sm" onClick={() => setF({ ...f, day: localDayKey(Date.now()) })}>เฉพาะวันนี้</button>
+              <button className="btn-sm" onClick={() => setF({})}>ล้างตัวกรอง</button>
+            </div>
+          </details>
+        </div>
       </Card>
 
-      <Card title={`บันทึกการสุ่ม (${rows.length})`} right={
-        <div className="row-gap">
-          <button className="btn-sm" onClick={() => downloadBlob(drawsCsv(rows, data.branches), `soi-dao-log-${stamp()}.csv`)}>⤓ ดาวน์โหลดรายการนี้ (Excel)</button>
-          <button className="btn-sm" onClick={() => setAudit(audit ? null : [])}>{audit ? 'ซ่อนประวัติการแก้ไข' : 'ดูประวัติการแก้ไขในหลังบ้าน'}</button>
-        </div>}>
-        <div className="filters">
-          <input className="input sm" placeholder="เลขบิล / ชื่อ / รหัสรางวัล" value={f.q ?? ''} onChange={(e) => setF({ ...f, q: e.target.value })} />
-          <select className="input sm" value={f.branchId ?? ''} onChange={(e) => setF({ ...f, branchId: (e.target.value || undefined) as BranchId })}>
-            <option value="">ทุกสาขา</option>{data.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-          <input className="input sm" type="date" value={f.day ?? ''} onChange={(e) => setF({ ...f, day: e.target.value || undefined })} />
-          <select className="input sm" value={f.tier ?? ''} onChange={(e) => setF({ ...f, tier: e.target.value || undefined })}>
-            <option value="">ทุกระดับ</option><option value="gold">ทอง</option><option value="silver">เงิน</option><option value="green">เขียว</option></select>
-          <select className="input sm" value={f.status ?? ''} onChange={(e) => setF({ ...f, status: e.target.value || undefined })}>
-            <option value="">ทุกสถานะ</option>{Object.entries(th.status).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          <label className="check"><input type="checkbox" checked={!!f.allRounds} onChange={(e) => setF({ ...f, allRounds: e.target.checked })} /> รวมผลรอบซ้อม / รอบก่อน</label>
-          <button className="btn-sm" onClick={() => setF({ ...f, day: localDayKey(Date.now()) })}>วันนี้</button>
-        </div>
-        <div className="tbl-scroll">
+      {/* phones: one card per draw */}
+      <div className="adm2-list only-narrow">
+        {rows.length === 0 && <p className="muted">ไม่พบรายการ</p>}
+        {rows.map((d) => (
+          <div key={d.id} className={`adm2-row t-${d.tierAtDraw}` + (d.status === 'void' ? ' off' : '')}>
+            <div className="main">
+              <span className="title">{d.prizeName}</span>
+              <span className="sub">{d.customerName || '—'}{d.phoneLast4 ? ` · ${d.phoneLast4}` : ''} · บิล {d.billNo}</span>
+              <span className="sub">{fmtDateTime(d.createdAt)} · {bname(d.branchId)} · <span className="mono">{d.prizeCode}</span></span>
+              <span className="sub"><span className={'adm2-tag ' + (d.status === 'redeemed' ? 'ok' : d.status === 'void' ? '' : 'red')}>{th.status[d.status]}</span>{d.voidReason ? ` ${d.voidReason}` : ''}</span>
+            </div>
+            <div className="side">
+              {(d.status === 'revealed' || d.status === 'committed') && <button className="btn-sm primary" onClick={async () => { await storage.markRedeemed(d.id, 'manager'); await load(); }}>มอบแล้ว</button>}
+              {d.status !== 'void' && <button className="btn-sm danger" onClick={() => setVoiding(d)}>ยกเลิก</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* tablets / desktop: table */}
+      <Card>
+        <div className="tbl-scroll only-wide">
           <table className="tbl small">
             <thead><tr><th>#</th><th>เวลา</th><th>สาขา</th><th>บิล</th><th>ยอด</th><th>ลูกค้า</th><th>รางวัล</th><th>โอกาสตอนสุ่ม</th><th>รหัส</th><th>สถานะ</th><th>พนักงาน</th><th /></tr></thead>
             <tbody>{rows.map((d) => (
               <tr key={d.id} className={d.status === 'void' ? 'void' : ''}>
-                <td>{d.id}</td><td>{fmtDateTime(d.createdAt)}</td><td>{bname(d.branchId)}{d.round > 1 ? ` r${d.round}` : ''}</td><td>{d.billNo}</td><td>{fmtNum(d.billAmount)}</td>
+                <td>{d.id}</td><td>{fmtDateTime(d.createdAt)}</td><td>{bname(d.branchId)}{d.round > 1 ? ` (รอบ ${d.round})` : ''}</td><td>{d.billNo}</td><td>{fmtNum(d.billAmount)}</td>
                 <td>{d.customerName} {d.phoneLast4}</td><td><span className={'tier-dot t-' + d.tierAtDraw} />{d.prizeName}</td>
                 <td>{d.source === 'ticket' ? 'สลาก ' + d.ticketNo : fmtPct(d.probabilityAtDraw)}</td>
                 <td className="mono">{d.prizeCode}</td><td>{th.status[d.status]}{d.voidReason ? ` · ${d.voidReason}` : ''}</td><td>{d.staffId}</td>
@@ -76,6 +113,7 @@ export default function Logs({ data, refresh }: AdminProps) {
                 </td>
               </tr>))}</tbody>
           </table>
+          {rows.length === 0 && <p className="muted">ไม่พบรายการ</p>}
         </div>
       </Card>
 

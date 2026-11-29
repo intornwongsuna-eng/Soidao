@@ -1,0 +1,115 @@
+/* =========================================================
+   Back office layout (v2): one consistent grid, readable on phone, tablet and desktop.
+   Phone: compact header + bottom menu. >= 900px: side menu.
+   ========================================================= */
+.adm2 { --adm-gap: 14px; --adm-pad: 16px; background: #F5F2EE; color: var(--ink); }
+.adm2-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + var(--sat)) 16px 10px; background: #1B1B1F; color: #fff; flex: none; }
+.adm2-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.adm2-brand b { font-size: 18px; white-space: nowrap; }
+.adm2-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.adm2-icon { height: 40px; min-width: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font-size: 18px; display: inline-flex; align-items: center; gap: 6px; }
+.adm2-icon .lbl { font-size: 14px; }
+.adm2-exit { height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 15px; }
+
+.adm2-body { flex: 1; min-height: 0; display: flex; }
+.adm2-main { flex: 1; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.adm2-page { max-width: 980px; margin: 0 auto; padding: var(--adm-pad) var(--adm-pad) calc(40px + var(--sab)); display: flex; flex-direction: column; gap: var(--adm-gap); }
+/* the old wrappers inside pages: no extra width rules */
+.adm2 .adm-grid { max-width: none; margin: 0; gap: var(--adm-gap); }
+
+/* side / bottom menu */
+.adm2-nav { display: flex; flex-direction: column; gap: 4px; width: 236px; flex: none; padding: 16px 12px; background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
+.adm2-nav button { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; font-size: 16px; font-weight: 600; color: var(--ink-2); text-align: left; }
+.adm2-nav button .ic { font-size: 20px; width: 24px; text-align: center; }
+.adm2-nav button .short { display: none; }
+.adm2-nav button:hover { background: #F5F2EE; }
+.adm2-nav button.on { background: #FDE8EA; color: var(--red-d); }
+
+@media (max-width: 899px) {
+  .adm2-body { flex-direction: column-reverse; }
+  .adm2-nav { width: auto; flex-direction: row; padding: 6px 4px calc(6px + var(--sab)); border-right: 0; border-top: 1px solid var(--line); gap: 0; overflow: visible; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
+  .adm2-nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 58px; padding: 0 2px; border-radius: 10px; font-size: 13px; text-align: center; min-width: 0; }
+  .adm2-nav button .full { display: none; }
+  .adm2-nav button .short { display: block; white-space: nowrap; }
+  .adm2-nav button .ic { font-size: 21px; width: auto; }
+  .adm2-icon .lbl { display: none; }
+}
+@media (max-width: 420px) { .adm2 { --adm-pad: 12px; --adm-gap: 12px; } .adm2-brand b { font-size: 16px; } }
+
+/* page head: title, help line, main action */
+.adm2-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 2px 2px; }
+.adm2-pagehead h2 { font-size: 22px; line-height: 1.2; }
+.adm2-pagehead p { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+.adm2-pageactions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 560px) {
+  .adm2-pageactions { width: 100%; }
+  .adm2-pageactions > .btn-sm.primary, .adm2-pageactions > .btn { flex: 1; }
+}
+
+/* cards: one look everywhere */
+.adm2 .adm-card { border-radius: 16px; padding: 16px; border: 1px solid #ECE6DF; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.adm2 .adm-card-h { margin-bottom: 12px; align-items: center; }
+.adm2 .adm-card h3 { font-size: 17px; }
+.adm2 .btn-sm { height: 42px; border-radius: 10px; font-size: 15px; }
+
+/* forms: as many columns as fit (1 on phones), never wider than the card */
+.adm2 .form-grid, .adm2 .form-grid.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.adm2 .form-grid .span2 { grid-column: 1 / -1; }
+.adm2 .input { min-width: 0; }
+.adm2 .input.sm { min-width: 0; width: 100%; }
+.adm2 .row-gap > .input.sm { width: auto; flex: 1 1 140px; }
+
+/* "⋯" menu */
+.adm2-more { position: relative; }
+.adm2-more-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.15); padding: 6px; min-width: 240px; display: flex; flex-direction: column; }
+.adm2-more-pop button, .adm2-more-pop label { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; border-radius: 8px; font-size: 15px; text-align: left; cursor: pointer; white-space: nowrap; }
+.adm2-more-pop button:hover, .adm2-more-pop label:hover { background: #F5F2EE; }
+
+/* filter chips: one line, scroll sideways */
+.adm2-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.adm2-chips::-webkit-scrollbar { display: none; }
+.adm2-chips button { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: #fff; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.adm2-chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.adm2-search { display: flex; flex-direction: column; gap: 10px; }
+
+/* show a table on wide screens and a card list on narrow ones */
+.only-narrow { display: none; }
+@media (max-width: 759px) { .only-wide { display: none !important; } .only-narrow { display: flex; } }
+
+/* list rows used on narrow screens (prizes, history) */
+.adm2-list { flex-direction: column; gap: 8px; }
+.adm2-row { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid #ECE6DF; border-radius: 14px; padding: 12px 14px; border-left: 5px solid #A9B0BA; text-align: left; width: 100%; font: inherit; color: inherit; }
+.adm2-row.t-gold { border-left-color: #E0A72E; } .adm2-row.t-green { border-left-color: var(--green); }
+.adm2-row.off { opacity: .55; }
+.adm2-row .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.adm2-row .title { font-weight: 700; font-size: 16px; line-height: 1.3; }
+.adm2-row .sub { font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.adm2-row .side { text-align: right; flex: none; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
+.adm2-row .big { font-size: 18px; font-weight: 700; }
+.adm2-row .chev { color: #bbb; font-size: 20px; }
+.adm2-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 8px; background: #EEF1F5; color: #4a5160; }
+.adm2-tag.gold { background: #FFF1CC; color: #7a5200; } .adm2-tag.green { background: #DDF5E6; color: var(--green-d); }
+.adm2-tag.red { background: #FDE8EA; color: var(--red-d); } .adm2-tag.ok { background: #DDF5E6; color: var(--green-d); }
+
+/* overview: branch stat cards */
+.adm2-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.adm2-stat { background: #fff; border: 1px solid #ECE6DF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.adm2-stat.mine { border-color: #F2C14E; box-shadow: 0 0 0 2px #FFF1CC inset; }
+.adm2-stat .name { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+.adm2-stat .nums { display: flex; gap: 14px; font-size: 14px; color: var(--ink-2); }
+.adm2-stat .nums b { font-size: 20px; color: var(--ink); display: block; line-height: 1.1; }
+.adm2-bar { height: 8px; border-radius: 4px; background: #EEE7DF; overflow: hidden; }
+.adm2-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), #F06A75); border-radius: 4px; }
+.adm2-tiers { display: flex; gap: 10px; font-size: 13px; color: var(--ink-2); }
+
+/* overview: key/value list stays two columns but wraps nicely */
+.adm2 .kv li { flex-wrap: wrap; gap: 2px 12px; }
+.adm2 .kv li b { text-align: right; margin-left: auto; }
+
+/* settings: pacing rows on narrow screens */
+.adm2 .tbl input.input.sm { min-width: 0; }
+
+.adm2-more-filters summary { cursor: pointer; font-weight: 600; color: var(--ink-2); padding: 4px 0; }
+.adm2-more-filters[open] summary { margin-bottom: 8px; }
+.adm2 .only-narrow ~ .adm-card:has(.only-wide) { }
+@media (max-width: 759px) { .adm2 .adm-card:has(> .only-wide:only-child) { display: none; } }

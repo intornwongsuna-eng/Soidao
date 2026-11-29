@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import type { AdminProps } from './Admin';
-import { Card, reasonIfLive, Toast, useReason } from './Admin';
+import { Card, Chips, MoreMenu, PageHead, reasonIfLive, Toast, useReason } from './Admin';
 import { storage } from '../data/dexieStorage';
 import type { BranchId, Prize, Tier } from '../data/types';
 import { th } from '../i18n/th';
@@ -114,24 +114,52 @@ export default function Prizes({ data, refresh }: AdminProps) {
   const bump = (b: BranchId, d: number) => setStockEdit((s) => ({ ...s, [b]: Math.max(0, s[b] + d) }));
   return (
     <div className="adm-grid">
-      <Card title={`รางวัล ${prizes.length} รายการ`} right={
-        <div className="row-gap">
-          <button className="btn-sm" onClick={() => downloadBlob(prizesCsv(prizes, stock), `prizes-${stamp()}.csv`)}>⤓ ส่งออกเป็นไฟล์ Excel</button>
-          <button className="btn-sm" onClick={() => fileRef.current?.click()}>นำเข้าจากไฟล์ Excel (.csv)</button>
-          <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ''; }} />
-          <button className="btn-sm primary" onClick={add}>+ เพิ่มรางวัล</button>
-        </div>}>
-        <p className="muted small">วิธีสุ่ม: {campaign.drawMode === 'stock' ? 'ตามจำนวนรางวัลที่เหลือ' : campaign.drawMode === 'weight' ? 'กำหนดน้ำหนักเอง' : `กำหนดเปอร์เซ็นต์ (รวม ${percentSum}%)`} · มูลค่ารางวัลรวม {fmtNum(value)} บาท
-          {campaign.status !== 'draft' && ' · ใช้งานจริงอยู่ ทุกการแก้ต้องใส่เหตุผล'}</p>
-        <div className="filters">
-          <input className="input sm" placeholder="ค้นหาชื่อรางวัล" value={q} onChange={(e) => setQ(e.target.value)} />
-          {(['all', 'gold', 'silver', 'green', 'off'] as const).map((k) => (
-            <button key={k} className={'btn-sm' + (tf === k ? ' primary' : '')} onClick={() => setTf(k)}>
-              {k === 'all' ? 'ทั้งหมด' : k === 'off' ? 'ที่ปิดไว้' : th.tier[k]}
-            </button>
-          ))}
+      <PageHead title={`${th.admin.tabs.prizes} (${prizes.length})`} desc={th.admin.pages.prizes}>
+        <MoreMenu>
+          <button onClick={() => downloadBlob(prizesCsv(prizes, stock), `prizes-${stamp()}.csv`)}>⤓ ส่งออกเป็นไฟล์ Excel</button>
+          <button onClick={() => fileRef.current?.click()}>⤒ นำเข้าจากไฟล์ Excel (.csv)</button>
+        </MoreMenu>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importCsv(f); e.target.value = ''; }} />
+        <button className="btn-sm primary" onClick={add}>+ เพิ่มรางวัล</button>
+      </PageHead>
+
+      <Card>
+        <div className="adm2-search">
+          <input className="input" placeholder="ค้นหาชื่อรางวัล" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Chips value={tf} onChange={setTf} options={[
+            { id: 'all', label: `ทั้งหมด ${prizes.length}` },
+            { id: 'gold', label: `ทอง ${prizes.filter((p) => p.tier === 'gold').length}` },
+            { id: 'silver', label: `เงิน ${prizes.filter((p) => p.tier === 'silver').length}` },
+            { id: 'green', label: `เขียว ${prizes.filter((p) => p.tier === 'green').length}` },
+            { id: 'off', label: `ที่ปิดไว้ ${prizes.filter((p) => !p.active).length}` },
+          ]} />
+          <p className="muted small">วิธีสุ่ม: {campaign.drawMode === 'stock' ? 'ตามจำนวนรางวัลที่เหลือ' : campaign.drawMode === 'weight' ? 'กำหนดน้ำหนักเอง' : `กำหนดเปอร์เซ็นต์ (รวม ${percentSum}%)`} · มูลค่ารางวัลรวม {fmtNum(value)} บาท
+            {campaign.status !== 'draft' && ' · ใช้งานจริงอยู่ ทุกการแก้ต้องใส่เหตุผล'}</p>
         </div>
-        <div className="tbl-scroll">
+      </Card>
+
+      {/* phones: one tappable row per prize */}
+      <div className="adm2-list only-narrow">
+        {shown.length === 0 && <p className="muted">ไม่พบรางวัล</p>}
+        {shown.map((p) => {
+          const tot = BR.reduce((a, b) => { const x = st(p.id, b); return [a[0] + (x?.initial ?? 0), a[1] + (x?.remaining ?? 0)]; }, [0, 0]);
+          return (
+            <button key={p.id} className={`adm2-row t-${p.tier}` + (p.active ? '' : ' off')} onClick={() => open(p)}>
+              <div className="main">
+                <span className="title">{p.name}</span>
+                <span className="sub"><span className={'adm2-tag ' + (p.tier === 'gold' ? 'gold' : p.tier === 'green' ? 'green' : '')}>{th.tier[p.tier]}</span>{!p.active && <> <span className="adm2-tag red">ปิดอยู่</span></>}
+                  {' '}{branches.map((b) => { const x = st(p.id, b.id); return x && x.initial > 0 ? `${b.name} ${x.remaining}/${x.initial}` : null; }).filter(Boolean).join(' · ') || 'ยังไม่ได้ตั้งจำนวน'}</span>
+              </div>
+              <div className="side"><span className="big">{tot[1]}</span><span className="sub">จาก {tot[0]}</span></div>
+              <span className="chev" aria-hidden>›</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* tablets / desktop: full table */}
+      <Card>
+        <div className="tbl-scroll only-wide">
           <table className="tbl prize-tbl">
             <thead><tr><th>#</th><th>รางวัล</th><th>ระดับ</th><th>มูลค่า</th>{branches.map((b) => <th key={b.id}>{b.name}<br /><small className="muted">เหลือ/ตั้ง</small></th>)}<th /></tr></thead>
             <tbody>
@@ -142,7 +170,6 @@ export default function Prizes({ data, refresh }: AdminProps) {
                   <td><span className={'tier-dot t-' + p.tier} />{th.tier[p.tier]}</td><td>{fmtNum(p.valueTHB)}</td>
                   {BR.map((b) => { const s = st(p.id, b); return <td key={b} className={s && s.initial > 0 && s.remaining === 0 ? 'bad' : ''}>{s ? `${s.remaining}/${s.initial}` : '-'}</td>; })}
                   <td className="nowrap" onClick={(e) => e.stopPropagation()}>
-                    <button className="btn-sm" onClick={() => open(p)}>{th.common.edit}</button>{' '}
                     <button className="btn-sm" onClick={() => toggleActive(p)}>{p.active ? 'ปิด' : 'เปิด'}</button>
                   </td>
                 </tr>
@@ -151,6 +178,7 @@ export default function Prizes({ data, refresh }: AdminProps) {
             </tbody>
           </table>
         </div>
+        <p className="muted small only-narrow">รวมทุกรางวัล: {branches.map((b, k) => `${b.name} ${totals[k][1]}/${totals[k][0]}`).join(' · ')}</p>
       </Card>
 
       {edit && (
