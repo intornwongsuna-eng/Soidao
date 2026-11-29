@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { AdminProps } from './Admin';
 import { PageHead } from './Admin';
 import { Card, Toast } from './Admin';
-import { centralProfile, disconnectCentral, isCentral, rememberManagerPin, storage } from '../data/store';
+import { centralProfile, disconnectCentral, isCentral, rememberManagerPin, signOutCentral, storage } from '../data/store';
 import Connect from '../screens/Connect';
 import type { BackupFile, PrizeConfigFile } from '../data/storage';
 import type { BranchId } from '../data/types';
@@ -81,7 +81,8 @@ export default function Backup({ data, refresh }: AdminProps) {
             <p className="central-badge" style={{ margin: 0 }}>✓ {th.central.badge(profile?.label ?? '')}</p>
             <p className="muted small">สต็อก ประวัติการสอย และภาพการ์ดอยู่บนเซิร์ฟเวอร์ ทุกเครื่องเห็นข้อมูลชุดเดียวกัน · ตอนสอยต้องมีอินเทอร์เน็ต</p>
             <div className="row-gap">
-              <button className="btn-sm" onClick={async () => { if (!confirm('ออกจากระบบฐานข้อมูลกลางบนเครื่องนี้? ข้อมูลบนเซิร์ฟเวอร์ยังอยู่ครบ')) return; await disconnectCentral(); location.reload(); }}>ออกจากระบบบนเครื่องนี้</button>
+              <button className="btn-sm primary" onClick={async () => { if (!confirm(th.central.logoutQ(profile?.label ?? ''))) return; await signOutCentral(); location.reload(); }}>{th.central.logout}</button>
+              <button className="btn-sm" onClick={async () => { if (!confirm('เลิกใช้ฐานข้อมูลกลางบนเครื่องนี้ และกลับไปใช้ข้อมูลในเครื่อง? ข้อมูลบนเซิร์ฟเวอร์ยังอยู่ครบ')) return; await disconnectCentral(); location.reload(); }}>เลิกใช้ฐานข้อมูลกลาง</button>
             </div>
           </>
         ) : (

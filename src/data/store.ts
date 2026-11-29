@@ -56,6 +56,12 @@ export function centralProfile(): Profile | null { return (active as Partial<Sup
 /** After the manager PIN is checked on screen, keep it in memory for manager actions on the server. */
 export function rememberManagerPin(pin: string) { (active as Partial<SupabaseStorage>).setManagerPin?.(pin); }
 
+/** Sign out but stay on the central database: the next screen asks for an account (to switch branch accounts). */
+export async function signOutCentral() {
+  const conf = centralConfig();
+  if (conf) { const c = await makeClient(conf); await c.auth.signOut({ scope: 'local' }).catch(() => undefined); }
+}
+
 /** Sign this device out of the central database and go back to its own data. */
 export async function disconnectCentral() {
   const conf = centralConfig();

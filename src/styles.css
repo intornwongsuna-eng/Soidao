@@ -367,3 +367,5 @@ textarea.input { height: auto; padding: 10px 14px; font-size: 16px; }
 .central-badge { margin: 8px 16px; padding: 10px 14px; border-radius: 12px; background: #E8F4EC; color: #1d5b35; font-weight: 600; }
 .connect .form { padding-top: 8px; }
 .connect .bottom { display: flex; flex-direction: column; gap: 8px; }
+.account-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 8px; font-size: 14px; color: var(--ink-2, #555); }
+.account-line .btn-link { padding: 6px 4px; font-size: 14px; }

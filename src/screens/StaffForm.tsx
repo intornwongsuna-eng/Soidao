@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AppData } from '../App';
 import type { BranchId } from '../data/types';
-import { storage } from '../data/store';
+import { centralProfile, isCentral, signOutCentral, storage } from '../data/store';
 import type { Eligibility } from '../data/storage';
 import { th } from '../i18n/th';
 import { fmtDateTime, fmtNum } from '../lib/format';
@@ -148,6 +148,12 @@ export default function StaffForm({ data, onCancel, onReady, onRecords, onManage
           <button className="btn btn-link" onClick={dailyCsv}>{th.staff.dailyCsv}</button>
           <button className="btn btn-link" onClick={onManage}>{th.staff.manage}</button>
         </div>
+        {isCentral() && (
+          <div className="account-line">
+            <span>{th.central.signedInAs(centralProfile()?.label ?? '')}</span>
+            <button className="btn btn-link" onClick={async () => { if (!confirm(th.central.logoutQ(centralProfile()?.label ?? ''))) return; await signOutCentral(); location.reload(); }}>{th.central.logout}</button>
+          </div>
+        )}
         <div className="ver-line">v{__APP_VERSION__}</div>
       </div>
     </div>
