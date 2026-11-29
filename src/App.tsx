@@ -73,7 +73,8 @@ export default function App() {
         const d = await refresh();
         void persistStorage();
         setView(d.device.branchId);
-        if (!d.device.setupDone) return setScreen({ name: 'setup' });
+        // also when the central database has no manager PIN yet (a device that was set up before it joined)
+        if (!d.device.setupDone || !d.campaign.adminPinHash) return setScreen({ name: 'setup' });
         const pending = await storage.pendingReveals();
         if (pending.length) {
           setView(pending[0].branchId);
