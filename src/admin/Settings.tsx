@@ -5,7 +5,7 @@ import { Card, reasonIfLive, Toast, useReason } from './Admin';
 import { centralProfile, isCentral, rememberManagerPin, storage } from '../data/store';
 import type { BranchId, Campaign, DrawMode } from '../data/types';
 import { evenPhases, MAX_STARS } from '../data/rules';
-import { fromLocalInput, toLocalInput } from '../lib/format';
+import { fmtNum, fromLocalInput, toLocalInput } from '../lib/format';
 import { hashPin } from '../lib/pin';
 import { th } from '../i18n/th';
 
@@ -82,6 +82,9 @@ export default function Settings({ data, refresh }: AdminProps) {
       <Card title="ข้อมูลกิจกรรม" right={<button className="btn-sm primary" onClick={saveAll}>บันทึก</button>}>
         <div className="form-grid">
           <label className="span2">ชื่อกิจกรรม<input className="input" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></label>
+          <label className="span2">ข้อความใต้หัวข้อหน้าสอยดาว <small className="muted">(เว้นว่าง = ใช้ข้อความมาตรฐานตามยอดขั้นต่ำ)</small>
+            <input className="input" value={c.tagline ?? ''} maxLength={90} placeholder={th.idle.subtitle(fmtNum(c.minSpend))} onChange={(e) => setC({ ...c, tagline: e.target.value })} />
+            <small className="muted">ตัวอย่างที่ลูกค้าจะเห็น: {c.tagline?.trim() || th.idle.subtitle(fmtNum(c.minSpend))}</small></label>
           <label>เริ่ม<input className="input" type="datetime-local" value={toLocalInput(c.startAt)} onChange={(e) => setC({ ...c, startAt: fromLocalInput(e.target.value) })} /></label>
           <label>สิ้นสุด<input className="input" type="datetime-local" value={toLocalInput(c.endAt)} onChange={(e) => setC({ ...c, endAt: fromLocalInput(e.target.value) })} /></label>
           <label>ยอดขั้นต่ำต่อสิทธิ์ (บาท)<input className="input" inputMode="numeric" value={c.minSpend} onChange={(e) => setC({ ...c, minSpend: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></label>

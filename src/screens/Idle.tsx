@@ -76,7 +76,7 @@ export default function Idle(p: {
       <BranchTabs data={p.data} view={p.view} setView={p.setView} />
       <div className="title-block">
         <h1>{th.idle.title}</h1>
-        <p>{th.idle.subtitle(fmtNum(campaign.minSpend))}</p>
+        <p>{campaign.tagline?.trim() || th.idle.subtitle(fmtNum(campaign.minSpend))}</p>
       </div>
       <div className="stage-space">
         <span className="branch-label" style={{ borderColor: branch.color }}>{branch.name}{!own && ' · ' + th.idle.viewOnly}</span>

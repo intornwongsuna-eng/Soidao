@@ -28,6 +28,8 @@ export interface Campaign {
   showOdds: boolean;
   /** Show each prize's % chance to customers (off: list of prizes and counts only). */
   showRates?: boolean;
+  /** Line under the title on the tree screen; empty = the standard sentence built from minSpend. */
+  tagline?: string;
   rounds: Record<BranchId, number>;
 }
 

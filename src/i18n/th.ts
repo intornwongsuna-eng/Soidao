@@ -17,7 +17,7 @@ export const th = {
   // ---------- S1 ----------
   idle: {
     title: 'สอยดาวคริสต์มาส', // AD
-    subtitle: (min: string) => `ยอดซื้อ ${min} บาทขึ้นไป บิลละ 1 สิทธิ์`, // AD
+    subtitle: (min: string) => `ยอดซื้อครบ ${min} บาทขึ้นไป ลุ้นสอยดาว 1 สิทธิ์ / ท่าน`, // AD
     remaining: (n: number) => `ดาวคงเหลือ ${n} ดวง`,
     start: 'เริ่มสอยดาว',
     viewOnly: 'ดูอย่างเดียว',
